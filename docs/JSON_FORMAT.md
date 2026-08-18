@@ -1,0 +1,314 @@
+# JSON Format Documentation
+
+## Overview
+
+O AWS Certification Simulator aceita arquivos JSON para carregar pacotes de questões personalizados. Este documento descreve o formato JSON suportado, validação e exemplos.
+
+## JSON Schema
+
+O JSON deve seguir o seguinte contrato:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "nomeSimulado": "string",
+  "descricao": "string",
+  "tags": ["string"],
+  "questoes": [
+    {
+      "id": number | string,
+      "enunciado": "string",
+      "tipo": "unica" | "multipla",
+      "alternativas": [
+        {
+          "id": "string",
+          "texto": "string"
+        }
+      ],
+      "respostasCorretas": ["string"],
+      "explicacao": "string"
+    }
+  ]
+}
+```
+
+## Campos Obrigatórios
+
+### Nível do Simulado
+
+- `nomeSimulado`: Nome do simulado (string)
+- `descricao`: Descrição do simulado (string)
+- `tags`: Array de tags para categorização (array de strings)
+- `questoes`: Array de questões (array de objetos)
+
+### Nível da Questão
+
+- `id`: Identificador único da questão (número ou string)
+- `enunciado`: Texto da questão (string)
+- `tipo`: Tipo de questão - `"unica"` ou `"multipla"` (string)
+- `alternativas`: Array de alternativas (array de objetos)
+- `respostasCorretas`: Array com IDs das alternativas corretas (array de strings)
+- `explicacao`: Explicação da resposta (string)
+
+### Nível da Alternativa
+
+- `id`: Identificador único da alternativa (string, tipicamente "a", "b", "c", "d")
+- `texto`: Texto da alternativa (string)
+
+## Tipos de Questão
+
+### Questão Única (`unica`)
+
+Questões onde apenas uma alternativa está correta. O usuário deve selecionar exatamente uma opção.
+
+```json
+{
+  "id": 1,
+  "enunciado": "Qual serviço AWS é usado para armazenamento de objetos?",
+  "tipo": "unica",
+  "alternativas": [
+    {"id": "a", "texto": "Amazon EC2"},
+    {"id": "b", "texto": "Amazon S3"},
+    {"id": "c", "texto": "Amazon RDS"},
+    {"id": "d", "texto": "Amazon VPC"}
+  ],
+  "respostasCorretas": ["b"],
+  "explicacao": "Amazon S3 (Simple Storage Service) é o serviço de armazenamento de objetos da AWS."
+}
+```
+
+### Questão Múltipla (`multipla`)
+
+Questões onde múltiplas alternativas podem estar corretas. O usuário deve selecionar todas as opções corretas.
+
+```json
+{
+  "id": 2,
+  "enunciado": "Quais serviços AWS são serverless? (Selecione todas as corretas)",
+  "tipo": "multipla",
+  "alternativas": [
+    {"id": "a", "texto": "AWS Lambda"},
+    {"id": "b", "texto": "Amazon EC2"},
+    {"id": "c", "texto": "Amazon DynamoDB"},
+    {"id": "d", "texto": "Amazon API Gateway"}
+  ],
+  "respostasCorretas": ["a", "c", "d"],
+  "explicacao": "AWS Lambda, Amazon DynamoDB e Amazon API Gateway são serviços serverless. Amazon EC2 requer gerenciamento de servidores."
+}
+```
+
+## Formato de Alternativas
+
+As alternativas devem ser **obrigatoriamente** um array de objetos:
+
+```json
+"alternativas": [
+  {
+    "id": "a",
+    "texto": "Alternativa A"
+  },
+  {
+    "id": "b",
+    "texto": "Alternativa B"
+  }
+]
+```
+
+**NÃO** transformar em objeto:
+
+```json
+// ❌ INCORRETO
+"alternativas": {
+  "a": "Alternativa A",
+  "b": "Alternativa B"
+}
+```
+
+## IDs de Alternativas
+
+Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mais comuns são letras minúsculas:
+
+- `"a"`, `"b"`, `"c"`, `"d"` para questões de 4 alternativas
+- `"a"`, `"b"`, `"c"`, `"d"`, `"e"` para questões de 5 alternativas
+
+## Respostas Corretas
+
+`respostasCorretas` deve ser um array contendo os IDs das alternativas corretas:
+
+```json
+// Questão única
+"respostasCorretas": ["b"]
+
+// Questão múltipla
+"respostasCorretas": ["a", "c", "d"]
+```
+
+## Exemplo Completo
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "nomeSimulado": "AWS Certified Cloud Practitioner (CLF-C02)",
+  "descricao": "Simulado para preparação da certificação AWS Certified Cloud Practitioner",
+  "tags": [
+    "AWS",
+    "Cloud Practitioner",
+    "CLF-C02",
+    "Fundamentos"
+  ],
+  "questoes": [
+    {
+      "id": 1,
+      "enunciado": "Qual modelo de responsabilidade compartilhada descreve a responsabilidade da AWS pela segurança 'do' cloud?",
+      "tipo": "unica",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "Responsabilidade pelo gerenciamento do sistema operacional"
+        },
+        {
+          "id": "b",
+          "texto": "Responsabilidade pela segurança física dos data centers"
+        },
+        {
+          "id": "c",
+          "texto": "Responsabilidade pela configuração de firewalls"
+        },
+        {
+          "id": "d",
+          "texto": "Responsabilidade pelo gerenciamento de dados"
+        }
+      ],
+      "respostasCorretas": [
+        "b"
+      ],
+      "explicacao": "A AWS é responsável pela segurança 'do' cloud, que inclui segurança física, infraestrutura de rede e software que executa os serviços. Os clientes são responsáveis pela segurança 'no' cloud."
+    },
+    {
+      "id": 2,
+      "enunciado": "Quais dos seguintes são serviços de computação da AWS? (Selecione duas)",
+      "tipo": "multipla",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "Amazon EC2"
+        },
+        {
+          "id": "b",
+          "texto": "Amazon S3"
+        },
+        {
+          "id": "c",
+          "texto": "AWS Lambda"
+        },
+        {
+          "id": "d",
+          "texto": "Amazon RDS"
+        }
+      ],
+      "respostasCorretas": [
+        "a",
+        "c"
+      ],
+      "explicacao": "Amazon EC2 e AWS Lambda são serviços de computação. Amazon S3 é armazenamento de objetos e Amazon RDS é banco de dados relacional."
+    }
+  ]
+}
+```
+
+## Validação
+
+O aplicativo realiza validação robusta do JSON:
+
+### Validações Realizadas
+
+1. **Extensão do arquivo**: Deve ser `.json`
+2. **JSON válido**: O arquivo deve ser um JSON válido
+3. **Estrutura**: Deve seguir o schema definido
+4. **Campos obrigatórios**: Todos os campos obrigatórios devem estar presentes
+5. **Tipos de dados**: Os campos devem ter os tipos corretos
+6. **Tipo de questão**: `tipo` deve ser `"unica"` ou `"multipla"`
+7. **Alternativas**: Deve haver pelo menos 2 alternativas
+8. **Respostas corretas**: Os IDs em `respostasCorretas` devem existir em `alternativas`
+9. **Coerência**: A questão deve ser coerente (respostas possíveis, etc.)
+
+### Exemplos de Erros
+
+```
+❌ Erro: Campo obrigatório 'nomeSimulado' ausente.
+❌ Erro: Questão 3: Tipo 'xyz' não é válido. Use 'unica' ou 'multipla'.
+❌ Erro: Questão 5: A resposta correta 'e' não existe nas alternativas.
+❌ Erro: Questão 7: Deve haver pelo menos 2 alternativas.
+❌ Erro: Questão 12: Campo 'enunciado' ausente.
+```
+
+## Como Criar Pacotes Autorais
+
+### Passo 1: Estrutura Básica
+
+Comece com a estrutura básica:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "nomeSimulado": "Nome do Seu Simulado",
+  "descricao": "Descrição do simulado",
+  "tags": ["tag1", "tag2"],
+  "questoes": []
+}
+```
+
+### Passo 2: Adicione Questões
+
+Adicione questões seguindo o formato:
+
+```json
+"questoes": [
+  {
+    "id": 1,
+    "enunciado": "Sua pergunta aqui",
+    "tipo": "unica",
+    "alternativas": [
+      {"id": "a", "texto": "Alternativa A"},
+      {"id": "b", "texto": "Alternativa B"},
+      {"id": "c", "texto": "Alternativa C"},
+      {"id": "d", "texto": "Alternativa D"}
+    ],
+    "respostasCorretas": ["b"],
+    "explicacao": "Explicação detalhada"
+  }
+]
+```
+
+### Passo 3: Valide
+
+Use um validador de JSON para garantir que o arquivo é válido:
+- [JSONLint](https://jsonlint.com/)
+- [JSON Validator](https://jsonvalidator.net/)
+
+### Passo 4: Teste
+
+Carregue o arquivo no simulador e verifique se:
+- As questões aparecem corretamente
+- A validação passa
+- As respostas são reconhecidas
+
+## Melhores Práticas
+
+1. **IDs sequenciais**: Use IDs sequenciais para as questões (1, 2, 3...)
+2. **Explicações detalhadas**: Forneça explicações que ajudem no aprendizado
+3. **Tags relevantes**: Use tags que ajudem na organização
+4. **Descrição clara**: A descrição deve explicar o propósito do simulado
+5. **Alternativas balanceadas**: Evite alternativas óbvias
+6. **Revisão**: Revise o conteúdo para evitar erros
+
+## Limitações
+
+- Não há campos obrigatórios para `certificacao` ou `dominio` no JSON
+- O pacote JSON é tratado como uma unidade independente
+- O sistema não tenta inferir certificação ou domínio automaticamente
+- Para uso de certificação/domínio, utilize o fluxo via Supabase
+
+## Suporte
+
+Para dúvidas sobre o formato JSON ou problemas de validação, consulte a documentação geral do projeto.

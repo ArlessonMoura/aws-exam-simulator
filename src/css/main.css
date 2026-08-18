@@ -1,0 +1,388 @@
+/* Main CSS - AWS Certification Simulator */
+
+/* Dark Theme Base */
+:root {
+  --bs-body-bg: #0a0e14;
+  --bs-body-color: #e4e6eb;
+  --bs-border-color: #2d333b;
+  
+  /* Claymorphism Colors */
+  --clay-bg: #161b22;
+  --clay-bg-elevated: #1c2128;
+  --clay-bg-interactive: #212830;
+  --clay-border: #30363d;
+  
+  /* Electric Accents */
+  --electric-blue: #58a6ff;
+  --electric-cyan: #3fb950;
+  --electric-green: #2ea043;
+  --electric-purple: #bc8cff;
+  --electric-orange: #d29922;
+  --electric-red: #f85149;
+  
+  /* Text Colors */
+  --text-primary: #e4e6eb;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+}
+
+body {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+/* Claymorphism Cards */
+.clay-card {
+  background: var(--clay-bg);
+  border: 1px solid var(--clay-border);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clay-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 12px rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Claymorphism Buttons */
+.clay-button {
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.clay-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.clay-button:active {
+  transform: translateY(0);
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Claymorphism Badges */
+.clay-badge {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Navbar Customization */
+.navbar {
+  background: var(--clay-bg-elevated) !important;
+  border-bottom: 1px solid var(--clay-border) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-brand {
+  color: var(--electric-blue) !important;
+  font-weight: 700;
+}
+
+/* Input Styling */
+.form-control {
+  background: var(--clay-bg-interactive);
+  border: 1px solid var(--clay-border);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.form-control:focus {
+  background: var(--clay-bg-interactive);
+  border-color: var(--electric-blue);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+/* Alert Styling */
+.alert {
+  border-radius: 12px;
+  border: 1px solid var(--clay-border);
+}
+
+/* Card Title Styling */
+.card-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Card Text Styling */
+.card-text {
+  color: var(--text-secondary);
+}
+
+/* Link Styling */
+a {
+  color: var(--electric-blue);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--electric-cyan);
+}
+
+/* Pre/Code Styling */
+pre {
+  background: var(--clay-bg-interactive) !important;
+  border: 1px solid var(--clay-border);
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+
+code {
+  color: var(--electric-cyan);
+}
+
+/* Button Overrides */
+.btn-primary {
+  background: linear-gradient(135deg, var(--electric-blue), #1f6feb);
+  border-color: transparent;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #1f6feb, var(--electric-blue));
+  border-color: transparent;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--electric-cyan), var(--electric-green));
+  border-color: transparent;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, var(--electric-green), var(--electric-cyan));
+  border-color: transparent;
+}
+
+.btn-outline-secondary {
+  border-color: var(--clay-border);
+  color: var(--text-secondary);
+}
+
+.btn-outline-secondary:hover {
+  background: var(--clay-bg-interactive);
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+/* Alternative Options */
+.alternative-option {
+  background: var(--clay-bg-interactive);
+  border: 2px solid var(--clay-border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.alternative-option:hover:not(.disabled) {
+  border-color: var(--electric-blue);
+  background: var(--clay-bg-elevated);
+  transform: translateY(-1px);
+}
+
+.alternative-option.disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.alternative-option.disabled:hover {
+  transform: none;
+  background: var(--clay-bg-interactive);
+}
+
+.alternative-option.selected {
+  border-color: var(--electric-blue);
+  background: rgba(88, 166, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+}
+
+.alternative-option.correct {
+  border-color: var(--electric-cyan);
+  background: rgba(63, 185, 80, 0.1);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.1);
+}
+
+.alternative-option.incorrect {
+  border-color: var(--electric-red);
+  background: rgba(248, 81, 73, 0.1);
+  box-shadow: 0 0 0 3px rgba(248, 81, 73, 0.1);
+}
+
+.alternative-option.correct.selected {
+  background: rgba(63, 185, 80, 0.2);
+}
+
+/* Form check input styling for alternatives */
+.alternative-option .form-check-input {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--clay-border);
+  background: var(--clay-bg);
+}
+
+.alternative-option .form-check-input:checked {
+  background-color: var(--electric-blue);
+  border-color: var(--electric-blue);
+}
+
+.alternative-option.correct .form-check-input:checked {
+  background-color: var(--electric-cyan);
+  border-color: var(--electric-cyan);
+}
+
+.alternative-option.incorrect .form-check-input:checked {
+  background-color: var(--electric-red);
+  border-color: var(--electric-red);
+}
+
+.alternative-option.disabled .form-check-input {
+  cursor: not-allowed;
+}
+
+/* Radio/Checkbox Styling */
+.form-check-input:checked {
+  background-color: var(--electric-blue);
+  border-color: var(--electric-blue);
+}
+
+/* Offcanvas Styling */
+.offcanvas {
+  background: var(--clay-bg);
+}
+
+.offcanvas-header {
+  border-bottom: 1px solid var(--clay-border);
+}
+
+/* Section Transitions */
+section {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Utility Classes */
+.text-electric-blue {
+  color: var(--electric-blue);
+}
+
+.text-electric-cyan {
+  color: var(--electric-cyan);
+}
+
+.text-electric-green {
+  color: var(--electric-green);
+}
+
+.text-electric-purple {
+  color: var(--electric-purple);
+}
+
+.bg-electric-blue {
+  background-color: var(--electric-blue);
+}
+
+.bg-electric-cyan {
+  background-color: var(--electric-cyan);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--clay-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--clay-border);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Loading Spinner */
+.spinner-border {
+  --bs-spinner-width: 2rem;
+  --bs-spinner-height: 2rem;
+  --bs-spinner-border-width: 0.25em;
+}
+
+/* Focus States */
+button:focus,
+input:focus,
+a:focus {
+  outline: 2px solid var(--electric-blue);
+  outline-offset: 2px;
+}
+
+/* Disabled States */
+button:disabled,
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+  
+  .clay-button {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}

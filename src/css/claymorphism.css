@@ -1,0 +1,360 @@
+/* Claymorphism Design System */
+/* Estilos baseados no design claymorphism - cards arredondados com sombras suaves */
+
+/* Variables */
+:root {
+  --clay-bg: #ffffff;
+  --clay-bg-dark: #1a1a2e;
+  --clay-shadow-light: rgba(255, 255, 255, 0.5);
+  --clay-shadow-dark: rgba(0, 0, 0, 0.1);
+  --clay-radius: 20px;
+  --clay-radius-sm: 12px;
+  --clay-radius-lg: 30px;
+  --clay-inset: 6px;
+}
+
+/* Clay Card Base */
+.clay-card {
+  background: var(--clay-bg);
+  border-radius: var(--clay-radius);
+  box-shadow: 
+    8px 8px 16px var(--clay-shadow-dark),
+    -8px -8px 16px var(--clay-shadow-light);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+/* Clay Card - Dark Theme */
+[data-bs-theme="dark"] .clay-card {
+  background: var(--clay-bg-dark);
+  box-shadow: 
+    8px 8px 16px rgba(0, 0, 0, 0.3),
+    -8px -8px 16px rgba(255, 255, 255, 0.05);
+}
+
+/* Clay Card - Small */
+.clay-card-sm {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+}
+
+/* Clay Card - Large */
+.clay-card-lg {
+  border-radius: var(--clay-radius-lg);
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light);
+}
+
+/* Clay Card - Inset */
+.clay-card-inset {
+  box-shadow: 
+    inset 6px 6px 12px var(--clay-shadow-dark),
+    inset -6px -6px 12px var(--clay-shadow-light);
+}
+
+/* Clay Button */
+.clay-btn {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+  border: none;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.clay-btn:hover {
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light);
+  transform: translateY(-2px);
+}
+
+.clay-btn:active {
+  box-shadow: 
+    inset 2px 2px 4px var(--clay-shadow-dark),
+    inset -2px -2px 4px var(--clay-shadow-light);
+  transform: translateY(0);
+}
+
+/* Clay Input */
+.clay-input {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    inset 4px 4px 8px var(--clay-shadow-dark),
+    inset -4px -4px 8px var(--clay-shadow-light);
+  border: none;
+  background: var(--clay-bg);
+}
+
+[data-bs-theme="dark"] .clay-input {
+  background: var(--clay-bg-dark);
+}
+
+/* Clay Avatar */
+.clay-avatar {
+  border-radius: 50%;
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+}
+
+/* Clay Badge */
+.clay-badge {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    2px 2px 4px var(--clay-shadow-dark),
+    -2px -2px 4px var(--clay-shadow-light);
+  padding: 0.5rem 1rem;
+}
+
+/* Clay Progress Bar */
+.clay-progress {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    inset 2px 2px 4px var(--clay-shadow-dark),
+    inset -2px -2px 4px var(--clay-shadow-light);
+  background: var(--clay-bg);
+  overflow: hidden;
+}
+
+[data-bs-theme="dark"] .clay-progress {
+  background: var(--clay-bg-dark);
+}
+
+.clay-progress-bar {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    2px 2px 4px var(--clay-shadow-dark),
+    -2px -2px 4px var(--clay-shadow-light);
+}
+
+/* Clay Stat Card */
+.clay-stat-card {
+  border-radius: var(--clay-radius);
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light);
+  transition: all 0.3s ease;
+}
+
+.clay-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    8px 8px 16px var(--clay-shadow-dark),
+    -8px -8px 16px var(--clay-shadow-light);
+}
+
+/* Clay Certification Card */
+.clay-certification-card {
+  border-radius: var(--clay-radius-lg);
+  box-shadow: 
+    8px 8px 16px var(--clay-shadow-dark),
+    -8px -8px 16px var(--clay-shadow-light);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.clay-certification-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light);
+}
+
+.clay-certification-card.selected {
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light),
+    0 0 0 4px var(--bs-primary);
+}
+
+/* Clay Domain Card */
+.clay-domain-card {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.clay-domain-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light);
+}
+
+.clay-domain-card.selected {
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light),
+    0 0 0 3px var(--bs-primary);
+}
+
+/* Clay Result Card */
+.clay-result-card {
+  border-radius: var(--clay-radius);
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light);
+  transition: all 0.3s ease;
+}
+
+.clay-result-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    8px 8px 16px var(--clay-shadow-dark),
+    -8px -8px 16px var(--clay-shadow-light);
+}
+
+/* Clay Container */
+.clay-container {
+  background: var(--clay-bg);
+  border-radius: var(--clay-radius-lg);
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light);
+  padding: 2rem;
+}
+
+[data-bs-theme="dark"] .clay-container {
+  background: var(--clay-bg-dark);
+}
+
+/* Clay Alert */
+.clay-alert {
+  border-radius: var(--clay-radius);
+  box-shadow: 
+    6px 6px 12px var(--clay-shadow-dark),
+    -6px -6px 12px var(--clay-shadow-light);
+  border: none;
+}
+
+/* Clay Modal */
+.clay-modal .modal-content {
+  border-radius: var(--clay-radius-lg);
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light);
+  border: none;
+}
+
+/* Clay Offcanvas */
+.clay-offcanvas .offcanvas {
+  border-radius: var(--clay-radius-lg) 0 0 var(--clay-radius-lg);
+  box-shadow: 
+    12px 12px 24px var(--clay-shadow-dark),
+    -12px -12px 24px var(--clay-shadow-light);
+}
+
+/* Clay Navbar */
+.clay-navbar {
+  box-shadow: 
+    0 4px 8px var(--clay-shadow-dark),
+    0 -4px 8px var(--clay-shadow-light);
+}
+
+/* Clay Dropdown */
+.clay-dropdown .dropdown-menu {
+  border-radius: var(--clay-radius);
+  box-shadow: 
+    8px 8px 16px var(--clay-shadow-dark),
+    -8px -8px 16px var(--clay-shadow-light);
+  border: none;
+}
+
+/* Clay Tooltip */
+.clay-tooltip {
+  border-radius: var(--clay-radius-sm);
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+}
+
+/* Clay Icon Container */
+.clay-icon-container {
+  border-radius: 50%;
+  box-shadow: 
+    4px 4px 8px var(--clay-shadow-dark),
+    -4px -4px 8px var(--clay-shadow-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Clay Floating Element */
+.clay-float {
+  animation: clayFloat 3s ease-in-out infinite;
+}
+
+@keyframes clayFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Clay Pulse */
+.clay-pulse {
+  animation: clayPulse 2s ease-in-out infinite;
+}
+
+@keyframes clayPulse {
+  0%, 100% {
+    box-shadow: 
+      6px 6px 12px var(--clay-shadow-dark),
+      -6px -6px 12px var(--clay-shadow-light);
+  }
+  50% {
+    box-shadow: 
+      8px 8px 16px var(--clay-shadow-dark),
+      -8px -8px 16px var(--clay-shadow-light);
+  }
+}
+
+/* Responsive Clay */
+@media (max-width: 768px) {
+  .clay-card-lg {
+    border-radius: var(--clay-radius);
+    box-shadow: 
+      8px 8px 16px var(--clay-shadow-dark),
+      -8px -8px 16px var(--clay-shadow-light);
+  }
+
+  .clay-certification-card {
+    border-radius: var(--clay-radius);
+  }
+}
+
+/* Performance: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .clay-card,
+  .clay-btn,
+  .clay-stat-card,
+  .clay-certification-card,
+  .clay-domain-card,
+  .clay-result-card {
+    transition: none;
+  }
+
+  .clay-float,
+  .clay-pulse {
+    animation: none;
+  }
+
+  .clay-card:hover,
+  .clay-btn:hover,
+  .clay-stat-card:hover,
+  .clay-certification-card:hover,
+  .clay-domain-card:hover,
+  .clay-result-card:hover {
+    transform: none;
+  }
+}

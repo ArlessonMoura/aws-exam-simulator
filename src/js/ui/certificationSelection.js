@@ -54,11 +54,14 @@ export class CertificationSelection {
     }
 
     const container = document.createElement('div');
-    container.className = 'certification-grid';
+    container.className = 'row g-3';
 
     this.certifications.forEach(cert => {
       const card = this.createCertificationCard(cert);
-      container.appendChild(card);
+      const column = document.createElement('div');
+      column.className = 'col-12 col-md-6 col-xl-4';
+      column.appendChild(card);
+      container.appendChild(column);
     });
 
     this.container.appendChild(container);
@@ -71,45 +74,53 @@ export class CertificationSelection {
    */
   createCertificationCard(cert) {
     const card = document.createElement('div');
-    card.className = 'card certification-card';
+   card.className = 'card certification-card h-100';
     card.setAttribute('data-cert-id', cert.id);
 
     const timeMinutes = Math.round(cert.time_limit_seconds / 60);
     const domainCount = cert.domains?.length || 0;
 
     card.innerHTML = `
-      <div class="card-body">
-        <div class="certification-card-heading">
+      <div class="card-body d-flex flex-column p-3">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
           <div class="certification-card-title">
             <h5 class="card-title mb-1">${cert.name}</h5>
             <h6 class="card-subtitle mb-2 text-muted">${cert.code}</h6>
           </div>
           <span class="badge bg-primary">${cert.total_questions} questões</span>
         </div>
-        <p class="card-text certification-card-description">${cert.description || ''}</p>
+        <p class="card-text d-none d-sm-block">${cert.description || ''}</p>
         ${cert.description ? `
-          <details class="certification-card-mobile-description">
+          <details class="d-sm-none certification-card-mobile-description">
             <summary>Sobre esta certificação</summary>
             <p>${cert.description}</p>
           </details>
         ` : ''}
-        <div class="certification-card-metadata">
-          <div class="certification-card-metric">
-            <small class="text-muted d-block">Tempo</small>
-            <strong>${timeMinutes} min</strong>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="p-2 rounded bg-light certification-card-metric">
+              <small class="text-muted d-block">Tempo</small>
+              <strong>${timeMinutes} min</strong>
+            </div>
           </div>
-          <div class="certification-card-metric">
-            <small class="text-muted d-block">Domínios</small>
-            <strong>${domainCount}</strong>
+          <div class="col-6">
+            <div class="p-2 rounded bg-light certification-card-metric">
+              <small class="text-muted d-block">Domínios</small>
+              <strong>${domainCount}</strong>
+            </div>
           </div>
         </div>
-        <div class="certification-card-actions">
-          <button class="btn btn-primary btn-sm select-cert-btn" data-mode="training">
-            <i class="bi bi-lightbulb me-1"></i>Treino
-          </button>
-          <button class="btn btn-outline-primary btn-sm select-cert-btn" data-mode="exam">
-            <i class="bi bi-clock me-1"></i>Simulado
-          </button>
+        <div class="row g-2 mt-auto">
+          <div class="col-6">
+            <button class="btn btn-primary btn-sm w-100 select-cert-btn" data-mode="training">
+              <i class="bi bi-lightbulb me-1"></i>Treino
+            </button>
+          </div>
+          <div class="col-6">
+            <button class="btn btn-outline-primary btn-sm w-100 select-cert-btn" data-mode="exam">
+              <i class="bi bi-clock me-1"></i>Simulado
+            </button>
+          </div>
         </div>
       </div>
     `;

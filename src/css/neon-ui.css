@@ -137,24 +137,22 @@ body {
 .step-number { color: var(--electric-purple); font-size: 1.35rem; font-weight: 900; }
 .step-heading h3 { margin: 0; font-size: 1.12rem; font-weight: 750; }
 .step-heading p { margin: .2rem 0 0; color: var(--text-secondary); font-size: .85rem; }
-.certification-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1rem; }
-.certification-card { display: flex; height: 100%; margin: 0 !important; overflow: hidden; background: linear-gradient(145deg, #171f33, #101626); border: 1px solid var(--clay-border); border-radius: 18px; transition: .22s ease; }
+.certification-card { margin: 0 !important; overflow: hidden; background: linear-gradient(145deg, #171f33, #101626); border: 1px solid var(--clay-border); border-radius: 18px; transition: .22s ease; }
 .certification-card:hover { transform: translateY(-3px); border-color: #765bdb; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); }
-.certification-card .card-body { display: flex; flex: 1; flex-direction: column; padding: 1.2rem; }
-.certification-card-heading { display: grid; min-height: 4.5rem; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem; }
 .certification-card-title { min-width: 0; }
-.certification-card .card-title { overflow-wrap: anywhere; font-size: 1rem; }
+.certification-card .card-title { font-size: 1rem; }
 .certification-card .card-subtitle { color: var(--electric-cyan) !important; font-size: .75rem; }
-.certification-card .card-text { color: var(--text-secondary); font-size: .81rem; }
-.certification-card-description { min-height: 3.8rem; margin-bottom: 1rem; }
-.certification-card-mobile-description { display: none; }
+.certification-card .card-text { color: var(--text-secondary); font-size: .875rem; }
+.certification-card-mobile-description { margin: .15rem 0 .65rem; color: var(--electric-cyan); font-size: .85rem; }
+.certification-card-mobile-description summary { width: fit-content; cursor: pointer; }
+.certification-card-mobile-description summary::marker { color: var(--electric-purple); }
+.certification-card-mobile-description p { margin: .45rem 0 0; color: var(--text-secondary); font-size: .85rem; }
 .certification-card .badge { color: #dcd5ff; background: rgba(137, 87, 255, .2) !important; }
-.certification-card-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
-.certification-card-metric { min-width: 0; padding: .5rem; background: rgba(255, 255, 255, .045); border-radius: .375rem; }
+.certification-card .bg-light { color: var(--text-primary); background: rgba(255, 255, 255, .045) !important; }
+.certification-card-metric { min-width: 0; }
 .certification-card-metric strong { display: block; }
 .certification-card .text-muted { color: var(--text-muted) !important; }
-.certification-card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: auto; }
-.certification-card .select-cert-btn { padding: .65rem .5rem; border-radius: 10px; font-weight: 700; }
+.certification-card .select-cert-btn { border-radius: 10px; font-weight: 700; }
 .certification-card .btn-outline-primary { color: var(--electric-cyan); border-color: rgba(60, 230, 232, .5); }
 .certification-card .btn-outline-primary:hover { color: #071417; background: var(--electric-cyan); }
 .certification-card.border-primary { border-color: var(--electric-cyan) !important; box-shadow: 0 0 0 1px var(--electric-cyan), 0 0 22px rgba(60, 230, 232, .14); }
@@ -253,32 +251,6 @@ body {
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 @keyframes status-glow { 50% { opacity: .48; box-shadow: 0 0 4px var(--electric-green); } }
 @keyframes hero-sweep { 0%, 100% { opacity: .2; transform: translateX(-8%); } 50% { opacity: .8; transform: translateX(8%); } }
-
-@media (max-width: 1199.98px) {
-  .certification-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 767.98px) {
-  .certification-grid { grid-auto-rows: auto; grid-template-columns: minmax(0, 1fr); }
-  .certification-card { height: auto; }
-  .certification-card .card-body { padding: .85rem; }
-  .certification-card-heading { min-height: 0; }
-  .certification-card .card-title { line-height: 1.2; }
-  .certification-card .card-subtitle { margin-bottom: .35rem !important; }
-  .certification-card-description { display: none; }
-  .certification-card-mobile-description { display: block; margin: .15rem 0 .65rem; color: var(--electric-cyan); font-size: .78rem; }
-  .certification-card-mobile-description summary { width: fit-content; cursor: pointer; }
-  .certification-card-mobile-description summary::marker { color: var(--electric-purple); }
-  .certification-card-mobile-description p { margin: .45rem 0 0; color: var(--text-secondary); font-size: .85rem; }
-  .certification-card-metadata { gap: .4rem; margin-bottom: .65rem; }
-  .certification-card-metric { padding: .4rem; }
-  .certification-card .select-cert-btn { padding: .5rem .4rem; }
-}
-
-@media (max-width: 399.98px) {
-  .certification-card-heading { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
-  .certification-card .badge { justify-self: end; padding: .4rem .5rem; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .home-hero::before, .status-pulse, .hero-visual, .hero-orbit-outer, .orbit-chip {

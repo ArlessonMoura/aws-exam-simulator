@@ -58,7 +58,10 @@ export class CertificationSelection {
 
     this.certifications.forEach(cert => {
       const card = this.createCertificationCard(cert);
-      container.appendChild(card);
+      const column = document.createElement('div');
+      column.className = 'col-12 col-md-6 col-xl-4';
+      column.appendChild(card);
+      container.appendChild(column);
     });
 
     this.container.appendChild(container);
@@ -71,7 +74,7 @@ export class CertificationSelection {
    */
   createCertificationCard(cert) {
     const card = document.createElement('div');
-    card.className = 'card certification-card col-12 col-md-6 col-xl-4';
+    card.className = 'card certification-card';
     card.setAttribute('data-cert-id', cert.id);
 
     const timeMinutes = Math.round(cert.time_limit_seconds / 60);
@@ -79,7 +82,7 @@ export class CertificationSelection {
 
     card.innerHTML = `
       <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
           <div>
             <h5 class="card-title mb-1">${cert.name}</h5>
             <h6 class="card-subtitle mb-2 text-muted">${cert.code}</h6>

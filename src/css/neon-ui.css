@@ -158,7 +158,7 @@ body {
 .certification-card { margin: 0 !important; overflow: hidden; background: linear-gradient(145deg, #171f33, #101626); border: 1px solid var(--clay-border); border-radius: 18px; transition: .22s ease; }
 .certification-card:hover { transform: translateY(-3px); border-color: #765bdb; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); }
 .certification-card .card-body { padding: 1.2rem; }
-.certification-card .card-title { font-size: 1rem; }
+.certification-card .card-title { overflow-wrap: anywhere; font-size: 1rem; }
 .certification-card .card-subtitle { color: var(--electric-cyan) !important; font-size: .75rem; }
 .certification-card .card-text { color: var(--text-secondary); font-size: .81rem; }
 .certification-card .badge { color: #dcd5ff; background: rgba(137, 87, 255, .2) !important; }
@@ -182,7 +182,7 @@ body {
 .domain-grid > .btn { color: var(--electric-cyan); border-color: rgba(60, 230, 232, .35); }
 .domain-card { margin: 0 !important; background: rgba(255, 255, 255, .035); border: 1px solid var(--clay-border); border-radius: 12px; }
 .domain-card .card-body { padding: .75rem; }
-.domain-card .card-title { font-size: .8rem; }
+.domain-card .card-title { overflow-wrap: anywhere; font-size: .8rem; }
 .domain-card small { color: var(--text-muted) !important; }
 .domain-card.border-primary { border-color: var(--electric-cyan) !important; }
 .question-count-panel { padding: 1rem; background: rgba(255, 255, 255, .035); border: 1px solid var(--clay-border); border-radius: 14px; }

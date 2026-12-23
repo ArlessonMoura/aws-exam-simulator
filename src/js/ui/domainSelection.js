@@ -50,7 +50,10 @@ export class DomainSelection {
 
     this.domains.forEach(domain => {
       const card = this.createDomainCard(domain);
-      container.appendChild(card);
+      const column = document.createElement('div');
+      column.className = 'col-12 col-sm-6';
+      column.appendChild(card);
+      container.appendChild(column);
     });
 
     // Adiciona botão "Todos"
@@ -67,12 +70,12 @@ export class DomainSelection {
    */
   createDomainCard(domain) {
     const card = document.createElement('div');
-    card.className = 'card domain-card col-12 col-sm-6';
+    card.className = 'card domain-card';
     card.setAttribute('data-domain-id', domain.id);
 
     card.innerHTML = `
       <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <h6 class="card-title mb-1">${domain.name}</h6>
             <small class="text-muted">${domain.weight}% do exame</small>

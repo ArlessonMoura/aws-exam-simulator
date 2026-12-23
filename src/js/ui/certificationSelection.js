@@ -87,6 +87,12 @@ export class CertificationSelection {
           <span class="badge bg-primary">${cert.total_questions} questões</span>
         </div>
         <p class="card-text certification-card-description">${cert.description || ''}</p>
+        ${cert.description ? `
+          <details class="certification-card-mobile-description">
+            <summary>Sobre esta certificação</summary>
+            <p>${cert.description}</p>
+          </details>
+        ` : ''}
         <div class="certification-card-metadata">
           <div class="certification-card-metric">
             <small class="text-muted d-block">Tempo</small>

@@ -147,6 +147,7 @@ body {
 .certification-card .card-subtitle { color: var(--electric-cyan) !important; font-size: .75rem; }
 .certification-card .card-text { color: var(--text-secondary); font-size: .81rem; }
 .certification-card-description { min-height: 3.8rem; margin-bottom: 1rem; }
+.certification-card-mobile-description { display: none; }
 .certification-card .badge { color: #dcd5ff; background: rgba(137, 87, 255, .2) !important; }
 .certification-card-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .certification-card-metric { min-width: 0; padding: .5rem; background: rgba(255, 255, 255, .045); border-radius: .375rem; }
@@ -258,7 +259,25 @@ body {
 }
 
 @media (max-width: 767.98px) {
-  .certification-grid { grid-template-columns: minmax(0, 1fr); }
+  .certification-grid { grid-auto-rows: auto; grid-template-columns: minmax(0, 1fr); }
+  .certification-card { height: auto; }
+  .certification-card .card-body { padding: .85rem; }
+  .certification-card-heading { min-height: 0; }
+  .certification-card .card-title { line-height: 1.2; }
+  .certification-card .card-subtitle { margin-bottom: .35rem !important; }
+  .certification-card-description { display: none; }
+  .certification-card-mobile-description { display: block; margin: .15rem 0 .65rem; color: var(--electric-cyan); font-size: .78rem; }
+  .certification-card-mobile-description summary { width: fit-content; cursor: pointer; }
+  .certification-card-mobile-description summary::marker { color: var(--electric-purple); }
+  .certification-card-mobile-description p { margin: .45rem 0 0; color: var(--text-secondary); font-size: .85rem; }
+  .certification-card-metadata { gap: .4rem; margin-bottom: .65rem; }
+  .certification-card-metric { padding: .4rem; }
+  .certification-card .select-cert-btn { padding: .5rem .4rem; }
+}
+
+@media (max-width: 399.98px) {
+  .certification-card-heading { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+  .certification-card .badge { justify-self: end; padding: .4rem .5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

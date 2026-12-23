@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="background" x1="60" y1="20" x2="1120" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#070B18"/>
+      <stop offset=".58" stop-color="#101A36"/>
+      <stop offset="1" stop-color="#15102F"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="78" y1="372" x2="700" y2="372" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9E72FF"/>
+      <stop offset=".54" stop-color="#66D9FF"/>
+      <stop offset="1" stop-color="#00F0D0"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="886" y1="168" x2="1017" y2="435" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B18AFF"/>
+      <stop offset=".55" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#00E5FF"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="matrix(0 328 -433 0 950 301)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6847FF" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#6847FF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0v42" stroke="#A8B8FF" stroke-opacity=".055"/>
+    </pattern>
+    <filter id="softGlow" x="720" y="52" width="478" height="520" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#aura)" d="M0 0h1200v630H0z"/>
+  <circle cx="1055" cy="62" r="2" fill="#66D9FF" fill-opacity=".85"/>
+  <circle cx="1120" cy="133" r="3" fill="#9E72FF" fill-opacity=".8"/>
+  <circle cx="767" cy="500" r="2" fill="#00F0D0" fill-opacity=".8"/>
+  <circle cx="694" cy="115" r="2" fill="#9E72FF" fill-opacity=".7"/>
+  <rect x="77" y="72" width="58" height="58" rx="17" fill="#0B1430" stroke="#354A80" stroke-width="2"/>
+  <path d="M92 108h28a8 8 0 0 0 1-16 14 14 0 0 0-26-2 9 9 0 0 0-3 18Z" stroke="#7AEFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <path d="m108 91-9 12h7l-2 10 10-14h-7l3-8h-2Z" fill="url(#bolt)"/>
+  <text x="151" y="94" fill="#AEBBE0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3">AWS CERTIFICATION LAB</text>
+  <text x="78" y="238" fill="#F4F7FF" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="700" letter-spacing="-1">AWS CERTIFICATION</text>
+  <text x="75" y="326" fill="url(#neon)" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" letter-spacing="-2">SIMULATOR</text>
+  <path d="M80 359h570" stroke="url(#neon)" stroke-opacity=".78" stroke-width="2"/>
+  <text x="80" y="412" fill="#DAE3FF" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="500">Aprenda. Pratique. Conquiste a nuvem.</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="1">
+    <rect x="80" y="465" width="164" height="44" rx="22" fill="#111D3D" stroke="#4E68A8"/>
+    <circle cx="103" cy="487" r="5" fill="#A77BFF"/>
+    <text x="118" y="493" fill="#E8EDFF">TREINO ATIVO</text>
+    <rect x="258" y="465" width="213" height="44" rx="22" fill="#111D3D" stroke="#2E819B"/>
+    <circle cx="282" cy="487" r="5" fill="#42D7FF"/>
+    <text x="297" y="493" fill="#E8EDFF">SIMULADOS</text>
+    <rect x="485" y="465" width="179" height="44" rx="22" fill="#111D3D" stroke="#258E83"/>
+    <circle cx="509" cy="487" r="5" fill="#26E6C7"/>
+    <text x="524" y="493" fill="#E8EDFF">PROGRESSO</text>
+  </g>
+  <g filter="url(#softGlow)" opacity=".55">
+    <path d="M824 344h243a75 75 0 0 0 8-150 122 122 0 0 0-229-15 80 80 0 0 0-22 165Z" stroke="#7AEFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  </g>
+  <path d="M824 344h243a75 75 0 0 0 8-150 122 122 0 0 0-229-15 80 80 0 0 0-22 165Z" fill="#111C3A" fill-opacity=".8" stroke="#7AEFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <path d="m963 191-73 100h58l-13 104 94-137h-61l22-67h-27Z" fill="url(#bolt)"/>
+  <ellipse cx="965" cy="300" rx="198" ry="198" stroke="#927AFF" stroke-opacity=".3" stroke-width="2"/>
+  <ellipse cx="965" cy="300" rx="229" ry="229" stroke="#42D7FF" stroke-opacity=".17" stroke-width="1.5" stroke-dasharray="7 12"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">
+    <rect x="1045" y="105" width="105" height="36" rx="18" fill="#121D3D" stroke="#5C76BD"/>
+    <text x="1067" y="128" fill="#DFE7FF">BUILD</text>
+    <rect x="1083" y="452" width="105" height="36" rx="18" fill="#121D3D" stroke="#2B9D9A"/>
+    <text x="1104" y="475" fill="#DFE7FF">SECURE</text>
+    <rect x="760" y="459" width="105" height="36" rx="18" fill="#121D3D" stroke="#7961C9"/>
+    <text x="781" y="482" fill="#DFE7FF">DEPLOY</text>
+  </g>
+  <text x="80" y="574" fill="#8898C3" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="1">ESTUDE NO SEU RITMO • PREPARE-SE PARA SUA PRÓXIMA CERTIFICAÇÃO</text>
+</svg>

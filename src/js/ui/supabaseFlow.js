@@ -3,9 +3,7 @@
 
 import { CertificationSelection } from './certificationSelection.js';
 import { DomainSelection } from './domainSelection.js';
-import { getNormalizedQuestions, getNormalizedQuestionsByDomain, getQuestionCount } from '../repositories/questionRepository.js';
-import { validateQuestionCountForExam } from '../data/certifications.js';
-import { getCurrentUser, isAuthenticated } from '../repositories/supabaseClient.js';
+import { getNormalizedQuestions, getNormalizedQuestionsByDomain } from '../repositories/questionRepository.js';
 
 /**
  * Classe para gerenciar o fluxo Supabase
@@ -17,6 +15,7 @@ export class SupabaseFlow {
     this.selectedCertification = null;
     this.selectedMode = null;
     this.startQuizCallback = null;
+    this.selectionChangeCallback = null;
   }
 
   /**
@@ -39,6 +38,7 @@ export class SupabaseFlow {
   onCertificationSelected(cert) {
     this.selectedCertification = cert;
     this.selectedMode = cert.mode;
+    this.selectionChangeCallback?.(cert);
 
     // Carrega domínios da certificação
     const domains = cert.domains || [];
@@ -70,8 +70,10 @@ export class SupabaseFlow {
     const { questionCount, randomize = true } = options;
 
     if (!this.selectedCertification) {
-      console.error('Nenhuma certificação selecionada');
-      return null;
+      return {
+        success: false,
+        error: 'Selecione uma certificação antes de iniciar o quiz.'
+      };
     }
 
     const certificationId = this.selectedCertification.id;
@@ -79,25 +81,15 @@ export class SupabaseFlow {
     const selectedDomains = this.domainSelection.getSelectedDomains();
 
     try {
-      // Verifica se usuário está autenticado
-      const authenticated = await isAuthenticated();
-      if (!authenticated) {
-        return {
-          success: false,
-          error: 'Usuário não autenticado',
-          requiresAuth: true
-        };
-      }
-
       // Obtém questões
       let questions;
 
-      if (selectedDomains.length > 0) {
+      if (mode === 'training' && selectedDomains.length > 0) {
         // Questões por domínios selecionados
-        questions = await this.getQuestionsByDomains(selectedDomains, questionCount);
+        questions = await this.getQuestionsByDomains(selectedDomains);
       } else {
         // Questões de toda a certificação
-        questions = await this.getQuestionsByCertification(certificationId, questionCount);
+        questions = await this.getQuestionsByCertification(certificationId);
       }
 
       if (!questions || questions.length === 0) {
@@ -107,24 +99,21 @@ export class SupabaseFlow {
         };
       }
 
-      // Valida quantidade para modo simulado
+      // Simulados usam a quantidade oficial definida para a certificação.
       if (mode === 'exam') {
-        const validation = validateQuestionCountForExam(
-          this.selectedCertification.code.toLowerCase(),
-          questions.length
-        );
-
-        if (!validation.sufficient) {
+        const required = this.selectedCertification.total_questions;
+        if (questions.length < required) {
           return {
             success: false,
-            error: validation.message,
+            error: `O simulado completo requer ${required} questões; há ${questions.length} disponíveis para esta certificação.`,
             insufficientQuestions: true
           };
         }
+        questions = this.shuffleArray(questions).slice(0, required);
       }
 
       // Embaralha se necessário
-      if (randomize) {
+      else if (randomize) {
         questions = this.shuffleArray(questions);
       }
 
@@ -170,19 +159,9 @@ export class SupabaseFlow {
    * @param {number} questionCount - Quantidade de questões
    * @returns {Promise<Array>} - Array de questões
    */
-  async getQuestionsByCertification(certificationId, questionCount) {
+  async getQuestionsByCertification(certificationId) {
     try {
-      const totalAvailable = await getQuestionCount(certificationId);
-
-      if (totalAvailable === 0) {
-        console.warn('Nenhuma questão disponível para esta certificação');
-        return [];
-      }
-
-      const count = questionCount || totalAvailable;
-      const questions = await getNormalizedQuestions(certificationId, { limit: count });
-
-      return questions;
+      return await getNormalizedQuestions(certificationId);
     } catch (error) {
       console.error('Erro ao obter questões por certificação:', error);
       throw error;
@@ -192,15 +171,14 @@ export class SupabaseFlow {
   /**
    * Obtém questões por domínios
    * @param {Array} domainIds - IDs de domínios
-   * @param {number} questionCount - Quantidade de questões
    * @returns {Promise<Array>} - Array de questões
    */
-  async getQuestionsByDomains(domainIds, questionCount) {
+  async getQuestionsByDomains(domainIds) {
     try {
       const allQuestions = [];
 
       for (const domainId of domainIds) {
-        const domainQuestions = await getNormalizedQuestionsByDomain(domainId, {});
+        const domainQuestions = await getNormalizedQuestionsByDomain(domainId);
         allQuestions.push(...domainQuestions);
       }
 
@@ -209,14 +187,8 @@ export class SupabaseFlow {
         return [];
       }
 
-      // Embaralha e limita
-      const shuffled = this.shuffleArray(allQuestions);
-
-      if (questionCount && shuffled.length > questionCount) {
-        return shuffled.slice(0, questionCount);
-      }
-
-      return shuffled;
+      const uniqueQuestions = [...new Map(allQuestions.map(question => [question.id, question])).values()];
+      return uniqueQuestions;
     } catch (error) {
       console.error('Erro ao obter questões por domínios:', error);
       throw error;
@@ -243,6 +215,10 @@ export class SupabaseFlow {
    */
   onStartQuiz(callback) {
     this.startQuizCallback = callback;
+  }
+
+  onSelectionChange(callback) {
+    this.selectionChangeCallback = callback;
   }
 
   /**

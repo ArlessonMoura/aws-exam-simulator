@@ -132,31 +132,35 @@ Este documento descreve as certificações AWS configuradas no simulador, basead
 ### AWS Certified Developer – Associate (DVA-C02)
 
 - **Código**: DVA-C02
-- **Questões**: 75
+- **Questões**: 65 (50 pontuadas e 15 não pontuadas)
 - **Tempo**: 130 minutos (7800 segundos)
 - **Idioma**: Inglês
-- **Formato: Multiple choice e Multiple response
+- **Formato**: Multiple choice e Multiple response
+- **Status**: versão anterior; a AWS encerrou a aplicação do DVA-C02 em 30/11/2026 e abriu inscrições para o DVA-C03 em 27/10/2026.
 
 #### Domínios
 
-1. **Deployment** (22%)
-   - Elastic Beanstalk
-   - Lambda
-   - ECS
-   - EKS
-   - App Runner
+1. **Development with AWS Services** (32%)
+   - Desenvolvimento de código, APIs, SDKs e aplicações orientadas a eventos
+   - AWS Lambda e integração com serviços
+   - Persistência, modelagem e cache de dados
 
-2. **Security** (18%)
-   - Segurança de aplicações
-   - IAM
-   - Secrets Manager
-   - Cognito
+2. **Security** (26%)
+   - Autenticação e autorização
+   - IAM e credenciais programáticas
+   - Criptografia e gerenciamento de segredos
 
-3. **Troubleshooting & Optimization** (20%)
-   - Debugging
-   - Performance
-   - Logging
-   - Monitoring
+3. **Deployment** (24%)
+   - Empacotamento e preparação de artefatos
+   - Testes e ambientes de desenvolvimento
+   - Infraestrutura como código e CI/CD
+
+4. **Troubleshooting and Optimization** (18%)
+   - Análise de causa raiz, logs, métricas e rastreamento
+   - Observabilidade e depuração de integrações
+   - Otimização de desempenho e recursos
+
+Fonte: [guia oficial AWS DVA-C02](https://docs.aws.amazon.com/aws-certification/latest/developer-associate-02/developer-associate-02.html).
 
 #### Pré-requisitos
 - 1 ano de experiência em desenvolvimento ou suporte a aplicações AWS

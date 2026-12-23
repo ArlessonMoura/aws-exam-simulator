@@ -1,7 +1,12 @@
 // Dashboard Service
 // Serviço para calcular estatísticas e métricas do dashboard
 
-import { getUserExamResults, getUserExamStats, getResultsByCertification } from '../repositories/resultRepository.js';
+import {
+  getUserExamResults,
+  getUserExamStats,
+  getRecentResults as fetchRecentResults,
+  getResultsByCertification
+} from '../repositories/resultRepository.js';
 import { getAllCertifications } from '../repositories/certificationRepository.js';
 
 /**
@@ -12,6 +17,7 @@ export class DashboardService {
     this.currentUser = null;
     this.stats = null;
     this.resultsByCertification = [];
+    this.recentResults = [];
     this.allCertifications = [];
   }
 
@@ -34,14 +40,16 @@ export class DashboardService {
    */
   async loadData() {
     try {
-      // Carrega estatísticas gerais
-      this.stats = await getUserExamStats(this.currentUser.id);
-
-      // Carrega resultados por certificação
-      this.resultsByCertification = await getResultsByCertification(this.currentUser.id);
-
-      // Carrega todas as certificações
-      this.allCertifications = await getAllCertifications();
+      const [stats, resultsByCertification, recentResults, certifications] = await Promise.all([
+        getUserExamStats(this.currentUser.id),
+        getResultsByCertification(this.currentUser.id),
+        fetchRecentResults(this.currentUser.id, 10),
+        getAllCertifications()
+      ]);
+      this.stats = stats;
+      this.resultsByCertification = resultsByCertification;
+      this.recentResults = recentResults;
+      this.allCertifications = certifications;
 
       console.log('Dashboard data loaded');
     } catch (error) {
@@ -102,6 +110,10 @@ export class DashboardService {
       isPassing: group.bestScore >= 70,
       progress: this.calculateProgress(group.certification.code, group.bestScore)
     }));
+  }
+
+  getRecentResults() {
+    return this.recentResults;
   }
 
   /**
@@ -351,6 +363,7 @@ export class DashboardService {
     this.currentUser = null;
     this.stats = null;
     this.resultsByCertification = [];
+    this.recentResults = [];
     this.allCertifications = [];
   }
 }

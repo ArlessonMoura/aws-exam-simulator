@@ -82,16 +82,21 @@ export async function updateExamAttempt(examAttemptId, updateData) {
  */
 export async function completeExamAttempt(examAttemptId, finalData) {
   try {
+    const updateData = {
+      correct_answers: finalData.correctAnswers,
+      score: finalData.score,
+      time_elapsed_seconds: finalData.timeElapsedSeconds,
+      was_completed: true,
+      was_submitted: true,
+      submitted_at: new Date().toISOString()
+    };
+    if (finalData.domainPerformance) {
+      updateData.domain_performance = finalData.domainPerformance;
+    }
+
     const { data, error } = await supabase
       .from('exam_attempts')
-      .update({
-        correct_answers: finalData.correctAnswers,
-        score: finalData.score,
-        time_elapsed_seconds: finalData.timeElapsedSeconds,
-        was_completed: true,
-        was_submitted: true,
-        submitted_at: new Date().toISOString()
-      })
+      .update(updateData)
       .eq('id', examAttemptId)
       .select()
       .single();

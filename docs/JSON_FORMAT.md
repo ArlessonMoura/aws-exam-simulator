@@ -4,29 +4,27 @@
 
 O AWS Certification Simulator aceita arquivos JSON para carregar pacotes de questões personalizados. Este documento descreve o formato JSON suportado, validação e exemplos.
 
-## JSON Schema
+## Estrutura do pacote JSON
 
-O JSON deve seguir o seguinte contrato:
+Este é um exemplo de pacote aceito pelo aplicativo. Ele é um documento JSON de dados, não um arquivo JSON Schema; não é necessário incluir um campo `$schema`.
 
 ```json
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "nomeSimulado": "string",
-  "descricao": "string",
-  "tags": ["string"],
+  "nomeSimulado": "AWS Certified Developer – Associate (DVA-C02)",
+  "descricao": "Pacote de questões para estudo.",
+  "tags": ["AWS", "DVA-C02"],
   "questoes": [
     {
-      "id": number | string,
-      "enunciado": "string",
-      "tipo": "unica" | "multipla",
+      "id": 1,
+      "dominio": "development",
+      "enunciado": "Qual serviço executa código sem provisionar servidores?",
+      "tipo": "unica",
       "alternativas": [
-        {
-          "id": "string",
-          "texto": "string"
-        }
+        { "id": "a", "texto": "Amazon EC2" },
+        { "id": "b", "texto": "AWS Lambda" }
       ],
-      "respostasCorretas": ["string"],
-      "explicacao": "string"
+      "respostasCorretas": ["b"],
+      "explicacao": "AWS Lambda executa código sem exigir o provisionamento de servidores."
     }
   ]
 }
@@ -44,6 +42,7 @@ O JSON deve seguir o seguinte contrato:
 ### Nível da Questão
 
 - `id`: Identificador único da questão (número ou string)
+- `dominio` (opcional): slug em letras minúsculas, como `development`, `security`, `deployment` ou `troubleshooting`. No upload direto pelo app, é usado para agrupar o desempenho por domínio e não é validado contra o Supabase. Ao importar questões para o banco com o script de importação, o domínio precisa existir para a certificação; nesse fluxo, a pasta também pode definir o domínio.
 - `enunciado`: Texto da questão (string)
 - `tipo`: Tipo de questão - `"unica"` ou `"multipla"` (string)
 - `alternativas`: Array de alternativas (array de objetos)
@@ -74,6 +73,34 @@ Questões onde apenas uma alternativa está correta. O usuário deve selecionar 
   ],
   "respostasCorretas": ["b"],
   "explicacao": "Amazon S3 (Simple Storage Service) é o serviço de armazenamento de objetos da AWS."
+}
+```
+
+### Domínios oficiais por questão
+
+Um pacote pode conter questões de vários domínios. Nesse caso, informe `dominio` individualmente em cada questão; não mova o pacote inteiro para uma pasta de um domínio.
+
+Para pacotes `DVA-C02`, os slugs aceitos pelo seed são:
+
+- `development` — Development with AWS Services (32%)
+- `security` — Security (26%)
+- `deployment` — Deployment (24%)
+- `troubleshooting` — Troubleshooting and Optimization (18%)
+
+Exemplo:
+
+```json
+{
+  "id": 12,
+  "dominio": "security",
+  "enunciado": "Qual política concede somente as permissões necessárias?",
+  "tipo": "unica",
+  "alternativas": [
+    { "id": "a", "texto": "..." },
+    { "id": "b", "texto": "..." }
+  ],
+  "respostasCorretas": ["a"],
+  "explicacao": "..."
 }
 ```
 
@@ -147,7 +174,6 @@ Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mai
 
 ```json
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
   "nomeSimulado": "AWS Certified Cloud Practitioner (CLF-C02)",
   "descricao": "Simulado para preparação da certificação AWS Certified Cloud Practitioner",
   "tags": [
@@ -250,7 +276,6 @@ Comece com a estrutura básica:
 
 ```json
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
   "nomeSimulado": "Nome do Seu Simulado",
   "descricao": "Descrição do simulado",
   "tags": ["tag1", "tag2"],

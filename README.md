@@ -4,23 +4,20 @@ Plataforma de estudos para certificações AWS com simulados interativos.
 
 ## Visão Geral
 
-O AWS Certification Simulator é uma aplicação web que permite estudar para certificações AWS através de dois modos:
+O AWS Certification Simulator é uma aplicação web para estudar para certificações AWS. Há dois fluxos de questões: carregar um pacote JSON ou conectar um projeto Supabase configurado para selecionar certificações/domínios e iniciar treino ou simulado.
 
-- **Upload JSON**: Carregue seus próprios pacotes de questões
-- **Banco Supabase**: Acesse um banco controlado de questões oficiais
+## Funcionalidades disponíveis
 
-## Funcionalidades
-
-- ✅ Upload e validação de JSON com questões
-- ✅ Modo treino com correção imediata
-- ✅ Modo simulado com cronômetro
-- ✅ Banco de questões no Supabase
-- ✅ Certificações AWS oficiais
-- ✅ Estudo por domínio
-- ✅ Autenticação com Google
-- ✅ Dashboard de desempenho
-- ✅ Design moderno com Claymorphism
-- ✅ Totalmente responsivo
+- Upload e validação de pacotes JSON
+- Modo treino com correção imediata e explicação
+- Modo simulado com cronômetro, painel de navegação por questão, marcação para revisão e entrega
+- Resultado com acertos, erros, questões pendentes e percentual
+- Revisão por questão com resposta selecionada, resposta correta e explicação
+- Interface responsiva com tema neon e animações, respeitando movimento reduzido
+- Banco Supabase: seleção de certificação/domínio, treino e simulados (após configurar o projeto e cadastrar questões)
+- Login Google, persistência de resultados e respostas dos simulados Supabase, com dashboard de desempenho
+- Administração master para listar perfis, métricas de atividade/desempenho e exclusão permanente de contas
+- Importação em lote dos pacotes JSON pelo comando local `npm run import:questions`
 
 ## Stack Tecnológica
 
@@ -53,28 +50,88 @@ src/
 
 ## Instalação
 
-1. Clone o repositório
-2. Instale as dependências:
+### 1. Clonar e instalar
+
+Requisitos: Git, Node.js 22 ou superior e uma conta Supabase se quiser usar o banco de questões.
+
 ```bash
+git clone https://github.com/ArlessonMoura/aws-exam-simulator.git
+cd aws-exam-simulator
 npm install
 ```
 
-3. Configure as variáveis de ambiente:
+### 2. Criar e configurar o Supabase
+
+No Supabase Dashboard, crie um projeto e aguarde até o estado ficar **Active**. No projeto, abra **SQL Editor → New query**, copie todo o conteúdo de [`supabase/migrations/20261223000000_aws_exam_simulator_setup.sql`](supabase/migrations/20261223000000_aws_exam_simulator_setup.sql), cole no editor e execute.
+
+Esse arquivo único configura tabelas, RLS, políticas, certificações/domínios, índices e permissões do importador. Ele é para **uma instalação nova**; não o execute como atualização de um banco já existente e nunca apague tabelas para reaplicar. As camadas incrementais de desenvolvimento ficam na pasta local ignorada `supabase/migrations-local/` e não são incluídas no Git.
+
+Configure o acesso local do frontend:
+
 ```bash
 cp .env.example .env
 ```
 
-Edite `.env` com suas credenciais do Supabase.
+No Supabase, copie o **Project URL** e a chave pública **Publishable** (ou `anon` legada) e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env`. Não coloque `Secret`, `service_role`, Google Client Secret nem senha do banco nesse arquivo. `.env` é local e ignorado pelo Git.
 
-4. Inicie o servidor de desenvolvimento:
+### 3. Configurar o login Google (opcional)
+
+O app pode carregar as questões sem login. OAuth é necessário para salvar resultados de simulados e usar o histórico/dashboard.
+
+1. No Google Cloud Console, configure a tela de consentimento e crie uma credencial OAuth **Web application**.
+2. Em **Authorized JavaScript origins**, adicione `http://localhost:5173`. Após publicar, adicione também a origem Netlify, por exemplo `https://seu-site.netlify.app`.
+3. Em **Authorized redirect URIs**, adicione o callback indicado em **Supabase → Authentication → Sign In / Providers → Google**. Normalmente é `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. No Supabase, habilite Google no provedor de autenticação e informe o Google Client ID e Client Secret. O Client Secret fica apenas no painel do Supabase; nunca no repositório, frontend ou Netlify.
+5. Em **Authentication → URL Configuration**, mantenha `http://localhost:5173` entre os Redirect URLs. Defina o Site URL e os Redirect URLs de produção quando souber o domínio Netlify; permita o domínio exato, por exemplo `https://seu-site.netlify.app/**`.
+
+Os detalhes de migrations, importação, segurança e verificação estão em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+### 4. Habilitar a administração master
+
+A conta `arlessonmss@gmail.com` recebe acesso à lista de perfis e métricas administrativas. A listagem e a exclusão são verificadas em uma Supabase Edge Function; não exponha a chave `service_role` no `.env` do frontend nem no Netlify.
+
+Para o projeto Supabase já existente, aplique a migration incremental local `supabase/migrations-local/20261223000006_admin_user_profiles.sql` pelo SQL Editor. Depois, publique a Edge Function `admin-users` no projeto Supabase:
+
+```bash
+supabase functions deploy admin-users
+```
+
+Uma instalação nova já terá a função SQL incluída no instalador consolidado. O deploy da Edge Function continua necessário. A função usa `SUPABASE_SERVICE_ROLE_KEY` fornecida pelo runtime do Supabase; essa chave nunca deve ir para o frontend ou Netlify. O guia detalhado está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+### 5. Rodar, testar e compilar
+
 ```bash
 npm run dev
-```
-
-5. Build para produção:
-```bash
+npm test
 npm run build
 ```
+
+### 6. Publicar no Netlify (opcional)
+
+Conecte o repositório no Netlify e configure:
+
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- Variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, com os valores públicos do projeto Supabase.
+
+Depois do primeiro deploy, adicione o domínio Netlify às origens autorizadas no Google Cloud e aos Site URL/Redirect URLs do Supabase. Não cadastre secrets do Supabase ou do Google no Netlify para este frontend.
+
+### 7. Importar questões (opcional)
+
+O instalador SQL cria as tabelas e certificações, não inclui pacotes de questões. Coloque os JSONs em `local-questions/<CERTIFICACAO>/<DOMINIO>/`. Crie `.env.import` a partir do modelo e preencha URL e chave privilegiada do Supabase apenas para o processo local:
+
+```bash
+cp .env.import.example .env.import
+```
+
+Depois execute:
+
+```bash
+npm run import:questions
+npm run import:questions -- --apply
+```
+
+O primeiro comando só valida e mostra a prévia; `--apply` grava no banco. `local-questions/` e `.env.import` são locais e ignorados pelo Git. O arquivo `.env.import.example` contém apenas placeholders e pode ser versionado. Apague `.env.import` depois de importar. Veja [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) para instruções detalhadas.
 
 ## Formato JSON
 
@@ -82,13 +139,13 @@ O aplicativo aceita arquivos JSON com o seguinte formato:
 
 ```json
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
   "nomeSimulado": "AWS Certified AI Practitioner (AIF-C01)",
   "descricao": "Descrição do simulado.",
   "tags": ["AWS", "AI Practitioner", "AIF-C01"],
   "questoes": [
     {
       "id": 1,
+      "dominio": "machine-learning",
       "enunciado": "Texto da questão.",
       "tipo": "unica",
       "alternativas": [
@@ -197,7 +254,7 @@ O projeto segue uma arquitetura modular com separação clara de responsabilidad
 
 🚧 **Em Desenvolvimento**
 
-O projeto está sendo implementado em fases. Consulte [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) para o progresso atual.
+Os fluxos JSON e Supabase estão implementados. A gravação das tentativas e o dashboard exigem autenticação Google e configuração real do Supabase; ainda precisam de validação ponta a ponta no projeto configurado. Consulte [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Licença
 

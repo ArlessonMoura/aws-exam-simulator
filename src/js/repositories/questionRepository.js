@@ -2,6 +2,9 @@
 // Repositório para acessar dados de questões do Supabase
 
 import { supabase } from './supabaseClient.js';
+import { normalizeQuestion, normalizeQuestions } from './questionMapper.js';
+
+export { normalizeQuestion, normalizeQuestions };
 
 /**
  * Obtém questões de uma certificação
@@ -22,7 +25,8 @@ export async function getQuestionsByCertification(certificationId, options = {})
       .select(`
         *,
         question_options (*),
-        question_alternatives (*)
+        question_alternatives (*),
+        domains (domain_id)
       `)
       .eq('certification_id', certificationId)
       .eq('is_active', true);
@@ -75,7 +79,8 @@ export async function getQuestionsByDomain(domainId, options = {}) {
       .select(`
         *,
         question_options (*),
-        question_alternatives (*)
+        question_alternatives (*),
+        domains (domain_id)
       `)
       .eq('domain_id', domainId)
       .eq('is_active', true);
@@ -112,7 +117,8 @@ export async function getQuestionById(questionId) {
       .select(`
         *,
         question_options (*),
-        question_alternatives (*)
+        question_alternatives (*),
+        domains (domain_id)
       `)
       .eq('id', questionId)
       .single();
@@ -219,60 +225,6 @@ export async function getQuestionCount(certificationId) {
     console.error('Erro ao contar questões:', err);
     return 0;
   }
-}
-
-/**
- * Normaliza uma questão do Supabase para o formato do Quiz Model
- * @param {Object} supabaseQuestion - Questão do Supabase
- * @returns {Object} - Questão normalizada
- */
-export function normalizeQuestion(supabaseQuestion) {
-  if (!supabaseQuestion) {
-    return null;
-  }
-
-  // Mapeia as opções
-  const options = supabaseQuestion.question_options?.map(opt => ({
-    id: opt.id,
-    letter: opt.option_letter,
-    text: opt.option_text,
-    isCorrect: opt.is_correct
-  })) || [];
-
-  // Ordena as opções por letra
-  options.sort((a, b) => a.letter.localeCompare(b.letter));
-
-  // Para questões do tipo 'multiple', usa question_alternatives
-  let correctAnswers = [];
-  if (supabaseQuestion.question_type === 'multiple' && supabaseQuestion.question_alternatives?.[0]) {
-    correctAnswers = supabaseQuestion.question_alternatives[0].correct_options || [];
-  } else {
-    // Para questões do tipo 'single', usa question_options
-    correctAnswers = options
-      .filter(opt => opt.isCorrect)
-      .map(opt => opt.letter);
-  }
-
-  return {
-    id: supabaseQuestion.id,
-    question: supabaseQuestion.question_text,
-    type: supabaseQuestion.question_type,
-    options: options,
-    correctAnswers: correctAnswers,
-    explanation: supabaseQuestion.explanation || '',
-    difficulty: supabaseQuestion.difficulty || 'medium',
-    domainId: supabaseQuestion.domain_id,
-    certificationId: supabaseQuestion.certification_id
-  };
-}
-
-/**
- * Normaliza um array de questões do Supabase para o formato do Quiz Model
- * @param {Array} supabaseQuestions - Array de questões do Supabase
- * @returns {Array} - Array de questões normalizadas
- */
-export function normalizeQuestions(supabaseQuestions) {
-  return supabaseQuestions.map(normalizeQuestion).filter(q => q !== null);
 }
 
 /**

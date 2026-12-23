@@ -1,0 +1,30 @@
+{
+  "nomeSimulado": "Teste de fluxo",
+  "descricao": "Pacote para validar os fluxos de treino e simulado.",
+  "tags": ["teste"],
+  "questoes": [
+    {
+      "id": 1,
+      "enunciado": "Qual alternativa está correta?",
+      "tipo": "unica",
+      "alternativas": [
+        { "id": "a", "texto": "Correta" },
+        { "id": "b", "texto": "Errada" }
+      ],
+      "respostasCorretas": ["a"],
+      "explicacao": "A alternativa A está correta."
+    },
+    {
+      "id": 2,
+      "enunciado": "Quais alternativas estão corretas?",
+      "tipo": "multipla",
+      "alternativas": [
+        { "id": "a", "texto": "Correta A" },
+        { "id": "b", "texto": "Correta B" },
+        { "id": "c", "texto": "Errada" }
+      ],
+      "respostasCorretas": ["a", "b"],
+      "explicacao": "As alternativas A e B estão corretas."
+    }
+  ]
+}

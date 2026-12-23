@@ -2,6 +2,7 @@
 // Interface de usuário para modo treino
 
 import { TrainingMode } from '../quiz/trainingMode.js';
+import { QuizEngine } from '../quiz/quizEngine.js';
 
 /**
  * Training UI - Gerencia a interface do modo treino
@@ -53,8 +54,13 @@ export class TrainingUI {
     showQuizSection() {
         this.elements.homeSection.classList.add('d-none');
         this.elements.jsonUploadSection.classList.add('d-none');
+        this.elements.supabaseSection.classList.add('d-none');
+        this.elements.dashboardSection.classList.add('d-none');
+        this.elements.adminUsersSection.classList.add('d-none');
         this.elements.quizSection.classList.remove('d-none');
         this.elements.resultsSection.classList.add('d-none');
+        this.elements.examNavigationPanel.classList.add('d-none');
+        document.body.classList.add('quiz-active');
     }
 
     /**
@@ -72,12 +78,16 @@ export class TrainingUI {
         this.elements.quizModeBadge.textContent = 'TREINO';
         this.elements.quizProgressBadge.textContent = 
             `${state.progress.answered + 1}/${state.progress.total}`;
+        this.elements.questionIndexLabel.textContent = String(state.progress.answered + 1).padStart(2, '0');
 
         // Esconder timer (não usado no modo treino)
         this.elements.quizTimer.classList.add('d-none');
 
         // Atualizar texto da questão
         this.elements.questionText.textContent = currentQuestion.enunciado;
+        this.elements.questionTypeLabel.textContent = currentQuestion.tipo === 'unica'
+            ? 'RESPOSTA ÚNICA'
+            : 'MÚLTIPLAS RESPOSTAS';
 
         // Renderizar alternativas
         this.renderAlternatives(currentQuestion, state);
@@ -172,6 +182,9 @@ export class TrainingUI {
         // Mostrar botões do modo treino
         this.elements.btnConfirmAnswer.classList.remove('d-none');
         this.elements.btnPreviousQuestion.classList.remove('d-none');
+        this.elements.btnNextQuestion.classList.remove('d-none');
+        this.elements.btnMarkReview.classList.add('d-none');
+        this.elements.btnSubmitExam.classList.add('d-none');
         
         this.elements.btnConfirmAnswer.disabled = !state.canConfirm;
         this.elements.btnNextQuestion.disabled = !state.canNext;
@@ -238,16 +251,22 @@ export class TrainingUI {
     showResults(result) {
         // Esconder seção de quiz
         this.elements.quizSection.classList.add('d-none');
+        document.body.classList.remove('quiz-active');
 
         // Mostrar seção de resultados
         this.elements.resultsSection.classList.remove('d-none');
 
         // Preencher dados
+        this.elements.resultTitle.textContent = 'Resultado do Treino';
         this.elements.resultPercentage.textContent = result.percentage + '%';
         this.elements.resultCorrect.textContent = result.correctAnswers;
         this.elements.resultWrong.textContent = result.wrongAnswers;
         this.elements.resultUnanswered.textContent = result.unanswered;
         this.elements.resultTotal.textContent = result.totalQuestions;
+        this.elements.answerReviewContainer.replaceChildren();
+        this.elements.answerReviewContainer.classList.add('d-none');
+        this.elements.btnReviewAnswers.setAttribute('aria-expanded', 'false');
+        this.elements.btnReviewAnswers.innerHTML = '<i class="bi bi-eye me-2"></i>Revisar Respostas';
     }
 
     /**
@@ -291,8 +310,12 @@ export class TrainingUI {
     showHomeSection() {
         this.elements.homeSection.classList.remove('d-none');
         this.elements.jsonUploadSection.classList.add('d-none');
+        this.elements.supabaseSection.classList.add('d-none');
+        this.elements.dashboardSection.classList.add('d-none');
+        this.elements.adminUsersSection.classList.add('d-none');
         this.elements.quizSection.classList.add('d-none');
         this.elements.resultsSection.classList.add('d-none');
+        document.body.classList.remove('quiz-active');
     }
 
     /**

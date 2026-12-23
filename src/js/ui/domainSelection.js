@@ -68,7 +68,7 @@ export class DomainSelection {
   createDomainCard(domain) {
     const card = document.createElement('div');
     card.className = 'card domain-card mb-2';
-    card.setAttribute('data-domain-id', domain.domain_id);
+    card.setAttribute('data-domain-id', domain.id);
 
     card.innerHTML = `
       <div class="card-body">
@@ -79,9 +79,9 @@ export class DomainSelection {
           </div>
           <div class="form-check">
             <input class="form-check-input domain-checkbox" type="checkbox" 
-                   id="domain-${domain.domain_id}" 
-                   data-domain-id="${domain.domain_id}">
-            <label class="form-check-label" for="domain-${domain.domain_id}"></label>
+                   id="domain-${domain.id}"
+                   data-domain-id="${domain.id}">
+            <label class="form-check-label" for="domain-${domain.id}"></label>
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ export class DomainSelection {
     // Adiciona event listener
     const checkbox = card.querySelector('.domain-checkbox');
     checkbox.addEventListener('change', (e) => {
-      this.toggleDomain(domain.domain_id, e.target.checked);
+      this.toggleDomain(domain.id, e.target.checked);
     });
 
     return card;
@@ -141,7 +141,7 @@ export class DomainSelection {
    */
   selectAll() {
     this.domains.forEach(domain => {
-      this.selectedDomains.add(domain.domain_id);
+      this.selectedDomains.add(domain.id);
     });
 
     // Atualiza checkboxes
@@ -204,7 +204,7 @@ export class DomainSelection {
    */
   getSelectedDomainObjects() {
     return this.domains.filter(domain => 
-      this.selectedDomains.has(domain.domain_id)
+      this.selectedDomains.has(domain.id)
     );
   }
 

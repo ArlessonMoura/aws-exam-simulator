@@ -4,30 +4,38 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Configuração do cliente Supabase
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const env = import.meta.env || {};
+const supabaseUrl = env.VITE_SUPABASE_URL;
+const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY;
 
-// Validação de variáveis de ambiente
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('Variáveis de ambiente do Supabase não configuradas');
-  console.error('Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env');
-}
+const hasValidUrl = (() => {
+  if (!supabaseUrl) return false;
 
-// Criação do cliente Supabase
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  try {
+    const url = new URL(supabaseUrl);
+    const isLocalhost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    return url.protocol === 'https:' || (url.protocol === 'http:' && isLocalhost);
+  } catch {
+    return false;
+  }
+})();
+
+export const supabase = hasValidUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true
   }
-});
+})
+  : null;
 
 /**
  * Verifica se o cliente Supabase está configurado corretamente
  * @returns {boolean} - true se configurado, false caso contrário
  */
 export function isSupabaseConfigured() {
-  return !!(supabaseUrl && supabaseAnonKey);
+  return supabase !== null;
 }
 
 /**
@@ -47,10 +55,17 @@ export function getSupabaseConfig() {
  * @returns {Promise<Object>} - Resultado do teste de conexão
  */
 export async function testSupabaseConnection() {
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: 'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env.'
+    };
+  }
+
   try {
     const { data, error } = await supabase
       .from('certifications')
-      .select('count')
+      .select('id')
       .limit(1);
 
     if (error) {
@@ -79,10 +94,17 @@ export async function testSupabaseConnection() {
  * @returns {Promise<Object|null>} - Usuário atual ou null
  */
 export async function getCurrentUser() {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+
   try {
     const { data: { user }, error } = await supabase.auth.getUser();
 
     if (error) {
+      if (error.name === 'AuthSessionMissingError') {
+        return null;
+      }
       console.error('Erro ao obter usuário atual:', error);
       return null;
     }
@@ -108,6 +130,13 @@ export async function isAuthenticated() {
  * @returns {Promise<Object>} - Resultado do logout
  */
 export async function logout() {
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: 'Supabase não está configurado.'
+    };
+  }
+
   try {
     const { error } = await supabase.auth.signOut();
 
@@ -136,6 +165,10 @@ export async function logout() {
  * @returns {Object} - Subscription object
  */
 export function onAuthStateChange(callback) {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase não está configurado.');
+  }
+
   return supabase.auth.onAuthStateChange((event, session) => {
     callback(event, session);
   });

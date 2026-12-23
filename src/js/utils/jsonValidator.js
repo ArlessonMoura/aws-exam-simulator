@@ -94,6 +94,22 @@ function validateQuestao(questao, numero) {
     const errors = [];
     const warnings = [];
 
+    if (typeof questao !== 'object' || questao === null || Array.isArray(questao)) {
+        return {
+            errors: [`Questão ${numero}: deve ser um objeto.`],
+            warnings
+        };
+    }
+
+    if ('dominio' in questao &&
+        (typeof questao.dominio !== 'string' ||
+         !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(questao.dominio))) {
+        errors.push(
+            `Questão ${numero}: campo 'dominio' deve ser um slug em letras minúsculas, ` +
+            'por exemplo "development" ou "troubleshooting".'
+        );
+    }
+
     // Validar campos obrigatórios da questão
     const requiredFields = ['id', 'enunciado', 'tipo', 'alternativas', 'respostasCorretas', 'explicacao'];
     for (const field of requiredFields) {

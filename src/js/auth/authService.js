@@ -234,7 +234,20 @@ export class AuthService {
    */
   getUserAvatar() {
     const metadata = this.currentUser?.user_metadata || {};
-    return metadata.avatar_url || metadata.picture || null;
+    const identityData = this.currentUser?.identities
+      ?.map(identity => identity.identity_data)
+      .find(data => data?.avatar_url || data?.picture);
+    const avatar = metadata.avatar_url || metadata.picture || identityData?.avatar_url || identityData?.picture;
+
+    if (typeof avatar !== 'string') {
+      return null;
+    }
+
+    try {
+      return new URL(avatar).protocol === 'https:' ? avatar : null;
+    } catch {
+      return null;
+    }
   }
 
   /**

@@ -17,7 +17,7 @@ export class Question {
         this.respostasCorretas = [...data.respostasCorretas];
         this.explicacao = data.explicacao;
         this.certification = data.certification || null;
-        this.domain = data.domain || null;
+        this.domain = data.domain || data.dominio || null;
     }
 
     /**

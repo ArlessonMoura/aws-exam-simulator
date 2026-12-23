@@ -16,68 +16,91 @@
     <link rel="stylesheet" href="/src/css/claymorphism.css">
     <link rel="stylesheet" href="/src/css/animations.css">
     <link rel="stylesheet" href="/src/css/accessibility.css">
+    <link rel="stylesheet" href="/src/css/neon-ui.css">
   </head>
   <body>
     <!-- Skip to Content for Accessibility -->
     <a href="#main-content" class="skip-to-content">Pular para o conteúdo principal</a>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary site-nav">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-          <i class="bi bi-cloud fs-4"></i>
+          <span class="brand-mark"><i class="bi bi-cloud-fill"></i></span>
           <span class="fw-bold">AWS Simulator</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar">
+        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Abrir menu">
           <span class="navbar-toggler-icon"></span>
+        </button>
+        <button class="btn btn-outline-light d-none d-lg-inline-flex align-items-center gap-2" id="btn-account" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Conta">
+          <span class="account-avatar-fallback" id="account-avatar-fallback" aria-hidden="true"><i class="bi bi-person-circle"></i></span>
+          <img class="account-avatar d-none" id="account-avatar" alt="" aria-hidden="true" referrerpolicy="no-referrer">
+          <span>Conta</span>
         </button>
       </div>
     </nav>
 
     <!-- Main Content -->
-    <main id="main-content" class="container py-4">
+    <main id="main-content" class="container py-4 app-main">
       <div id="app">
         <!-- Home Section -->
-        <section id="home-section" class="mb-5">
-          <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
-              <div class="text-center mb-5">
-                <h1 class="display-4 fw-bold mb-3">AWS Certification Simulator</h1>
-                <p class="lead text-secondary">Prepare-se para suas certificações AWS com simulados interativos</p>
-              </div>
-
-              <!-- Study Mode Selection -->
-              <div class="row g-4">
-                <div class="col-12 col-md-6">
-                  <div class="card h-100 border-0 clay-card">
-                    <div class="card-body p-4 text-center">
-                      <div class="mb-3">
-                        <i class="bi bi-file-earmark-arrow-up fs-1 text-primary"></i>
-                      </div>
-                      <h3 class="card-title h4 mb-3">Upload JSON</h3>
-                      <p class="card-text text-secondary mb-4">Carregue seu próprio pacote de questões em formato JSON</p>
-                      <button class="btn btn-primary btn-lg w-100 clay-button" id="btn-upload-json">
-                        <i class="bi bi-upload me-2"></i>Carregar JSON
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <div class="card h-100 border-0 clay-card">
-                    <div class="card-body p-4 text-center">
-                      <div class="mb-3">
-                        <i class="bi bi-database fs-1 text-success"></i>
-                      </div>
-                      <h3 class="card-title h4 mb-3">Banco de Questões</h3>
-                      <p class="card-text text-secondary mb-4">Acesse o banco controlado de questões oficiais AWS</p>
-                      <button class="btn btn-success btn-lg w-100 clay-button" id="btn-supabase">
-                        <i class="bi bi-collection me-2"></i>Acessar Banco
-                      </button>
-                    </div>
-                  </div>
-                </div>
+        <section id="home-section" class="home-screen">
+          <div class="home-hero">
+            <div class="hero-copy">
+              <p class="hero-kicker"><span class="status-pulse"></span> AWS CERTIFICATION LAB</p>
+              <h1>Aprenda. <span>Pratique.</span><br>Conquiste a nuvem.</h1>
+              <p class="hero-description">Transforme sua preparação em confiança. Escolha um caminho, encare questões de estudo e acompanhe sua evolução.</p>
+              <div class="hero-signals" aria-label="Recursos da plataforma">
+                <span><i class="bi bi-lightning-charge-fill"></i> Treino ativo</span>
+                <span><i class="bi bi-stopwatch-fill"></i> Simulados cronometrados</span>
+                <span><i class="bi bi-bar-chart-fill"></i> Progresso claro</span>
               </div>
             </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-orbit hero-orbit-outer"></div>
+              <div class="hero-orbit hero-orbit-inner"></div>
+              <div class="hero-core">
+                <i class="bi bi-cloud-lightning-rain-fill"></i>
+                <span>SKILL<br>UP</span>
+              </div>
+              <div class="orbit-chip orbit-chip-top"><i class="bi bi-code-slash"></i> BUILD</div>
+              <div class="orbit-chip orbit-chip-right"><i class="bi bi-shield-lock-fill"></i> SECURE</div>
+              <div class="orbit-chip orbit-chip-bottom"><i class="bi bi-rocket-takeoff-fill"></i> DEPLOY</div>
+              <div class="hero-spark hero-spark-one"></div>
+              <div class="hero-spark hero-spark-two"></div>
+            </div>
+          </div>
+
+          <div class="home-actions-heading">
+            <div>
+              <p class="section-eyebrow mb-1">ESCOLHA SEU PRÓXIMO PASSO</p>
+              <h2 class="h4 mb-0">Como quer estudar hoje?</h2>
+            </div>
+            <span class="home-shortcut"><i class="bi bi-arrow-down-right"></i> 2 formas de começar</span>
+          </div>
+          <div class="home-actions">
+            <article class="home-action-card home-action-upload">
+              <div class="action-icon"><i class="bi bi-file-earmark-code-fill"></i></div>
+              <div class="action-copy">
+                <span class="action-label">SEU MATERIAL</span>
+                <h3>Estude com seu JSON</h3>
+                <p>Carregue seu próprio pacote de questões e pratique no seu ritmo.</p>
+              </div>
+              <button class="btn btn-primary action-button" id="btn-upload-json">
+                Carregar questões <i class="bi bi-arrow-up-right"></i>
+              </button>
+            </article>
+            <article class="home-action-card home-action-bank">
+              <div class="action-icon"><i class="bi bi-database-fill-check"></i></div>
+              <div class="action-copy">
+                <span class="action-label">BANCO AWS</span>
+                <h3>Entre no modo desafio</h3>
+                <p>Escolha uma certificação, filtre por domínio e comece a responder.</p>
+              </div>
+              <button class="btn btn-neon action-button" id="btn-supabase">
+                Explorar certificações <i class="bi bi-arrow-up-right"></i>
+              </button>
+            </article>
           </div>
         </section>
 
@@ -142,68 +165,130 @@
           </div>
         </section>
 
-        <!-- Quiz Section (Hidden by default) -->
-        <section id="quiz-section" class="mb-5 d-none">
-          <div class="row">
-            <div class="col-12">
-              <div class="d-flex justify-content-between align-items-center mb-4">
-                <button class="btn btn-outline-secondary" id="btn-quit-quiz">
-                  <i class="bi bi-x-lg me-2"></i>Sair
+        <!-- Supabase Question Bank -->
+        <section id="supabase-section" class="study-section d-none">
+          <div class="study-heading">
+            <button class="btn btn-quiet" id="btn-back-home-supabase">
+              <i class="bi bi-arrow-left me-2"></i>Início
+            </button>
+            <div class="study-heading-copy">
+              <p class="section-eyebrow mb-1">QUESTION BANK / AWS</p>
+              <h2>Monte sua sessão</h2>
+            </div>
+            <div class="study-progress" aria-label="Etapa do fluxo">
+              <span class="step-dot step-dot-active"></span><span class="step-line"></span><span class="step-dot"></span>
+              <span class="step-caption">ESCOLHA <i class="bi bi-chevron-right"></i> CONFIGURE</span>
+            </div>
+          </div>
+          <div id="supabase-status" class="alert d-none" role="status" aria-live="polite"></div>
+
+          <div id="supabase-certificate-step" class="setup-step">
+            <div class="step-heading">
+              <span class="step-number">01</span>
+              <div><h3>Escolha certificação e modo</h3><p>Toque em Treino ou Simulado para continuar.</p></div>
+            </div>
+            <div id="supabase-certifications"></div>
+          </div>
+
+          <div id="supabase-configure-step" class="setup-step d-none">
+            <div class="configure-heading">
+              <button class="btn btn-quiet" id="btn-back-to-certifications" type="button">
+                <i class="bi bi-arrow-left me-2"></i>Trocar certificação
+              </button>
+              <div class="selected-cert-summary">
+                <span class="section-eyebrow">SESSÃO SELECIONADA</span>
+                <h3 id="selected-certification-title">Certificação</h3>
+                <div class="selected-cert-meta">
+                  <span id="selected-certification-code"></span>
+                  <span class="mode-pill" id="selected-mode-label"></span>
+                </div>
+              </div>
+            </div>
+            <div class="configure-panel">
+              <div id="supabase-domain-panel" class="domain-panel d-none">
+                <div class="configure-section-heading">
+                  <div><span class="section-eyebrow">PERSONALIZE</span><h4>Domínios</h4></div>
+                  <span class="optional-label">OPCIONAL</span>
+                </div>
+                <p class="configure-hint">Sem seleção, usamos todos os domínios.</p>
+                <div id="supabase-domains"></div>
+              </div>
+              <div class="question-count-panel">
+                <div class="configure-section-heading">
+                  <div><span class="section-eyebrow">TAMANHO DA SESSÃO</span><h4>Questões</h4></div>
+                  <label class="sr-only" for="supabase-question-count">Quantidade de questões no treino</label>
+                  <input id="supabase-question-count" class="form-control question-count-input" type="number" min="1" value="10" disabled>
+                </div>
+                <div id="supabase-question-hint" class="configure-hint">Selecione uma certificação para continuar.</div>
+              </div>
+              <div class="configure-footer">
+                <button id="btn-start-supabase-quiz" class="btn btn-neon btn-lg" type="button" disabled>
+                  <i class="bi bi-lightning-charge-fill me-2"></i>Gerar meu quiz <i class="bi bi-arrow-right ms-2"></i>
                 </button>
-                <div class="d-flex gap-3">
-                  <span class="badge bg-primary clay-badge" id="quiz-mode-badge">MODO</span>
-                  <span class="badge bg-info clay-badge" id="quiz-progress-badge">1/10</span>
+                <p class="small text-secondary mb-0">Entre com Google para guardar resultados de simulados no seu histórico.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quiz Section (Hidden by default) -->
+        <section id="quiz-section" class="quiz-section d-none">
+          <div class="quiz-layout">
+            <header class="quiz-toolbar">
+              <button class="btn btn-quiet" id="btn-quit-quiz">
+                <i class="bi bi-x-lg me-2"></i>Sair
+              </button>
+              <div class="quiz-session-meta">
+                <span class="badge" id="quiz-mode-badge">MODO</span>
+                <span class="quiz-progress" id="quiz-progress-badge">1/10</span>
+                <div id="quiz-timer" class="quiz-timer d-none" role="timer" aria-label="Tempo restante">
+                  <i class="bi bi-stopwatch-fill"></i>
+                  <span class="fw-bold" id="timer-display">00:00</span>
                 </div>
               </div>
+            </header>
 
-              <!-- Timer (for exam mode) -->
-              <div id="quiz-timer" class="alert alert-warning border-0 d-none">
-                <div class="d-flex align-items-center justify-content-center gap-2">
-                  <i class="bi bi-clock fs-4"></i>
-                  <span class="fs-5 fw-bold" id="timer-display">00:00</span>
+            <details id="exam-navigation-panel" class="exam-navigation d-none">
+              <summary><i class="bi bi-grid-3x3-gap me-2"></i>Mapa de questões <span>ir para questão</span></summary>
+              <div class="exam-navigation-content">
+                <div id="exam-question-navigation" class="d-flex flex-wrap gap-2" role="group" aria-label="Ir para uma questão"></div>
+              </div>
+            </details>
+
+            <div class="card question-card">
+              <div class="card-body">
+                <div class="question-overline">
+                  <span class="question-spark"><i class="bi bi-stars"></i></span>
+                  <span>QUESTÃO <span id="question-index-label">01</span></span>
+                  <span class="question-type-label" id="question-type-label"></span>
+                </div>
+                <h3 class="card-title h4 mb-4" id="question-text">Texto da questão aparecerá aqui</h3>
+                <div id="alternatives-container" class="alternatives-list">
+                  <!-- Alternatives will be rendered here -->
+                </div>
+                <div class="quiz-actions">
+                  <button class="btn btn-quiet" id="btn-previous-question">
+                    <i class="bi bi-arrow-left me-2"></i>Anterior
+                  </button>
+                  <button class="btn btn-primary" id="btn-confirm-answer" disabled>
+                    <i class="bi bi-check-lg me-2"></i>Confirmar
+                  </button>
+                  <button class="btn btn-quiet" id="btn-mark-review">
+                    <i class="bi bi-flag me-2"></i>Revisão
+                  </button>
+                  <button class="btn btn-neon d-none" id="btn-submit-exam">
+                    <i class="bi bi-send me-2"></i>Entregar
+                  </button>
+                  <button class="btn btn-quiet" id="btn-next-question" disabled>
+                    Próxima<i class="bi bi-arrow-right ms-2"></i>
+                  </button>
                 </div>
               </div>
+            </div>
 
-              <!-- Question Card -->
-              <div class="card border-0 clay-card mb-4">
-                <div class="card-body p-4">
-                  <h3 class="card-title h4 mb-4" id="question-text">Texto da questão aparecerá aqui</h3>
-                  
-                  <!-- Alternatives -->
-                  <div id="alternatives-container" class="d-flex flex-column gap-3">
-                    <!-- Alternatives will be rendered here -->
-                  </div>
-
-                  <!-- Action Buttons -->
-                  <div class="d-flex gap-3 mt-4">
-                    <button class="btn btn-outline-secondary clay-button" id="btn-previous-question">
-                      <i class="bi bi-arrow-left me-2"></i>Anterior
-                    </button>
-                    <button class="btn btn-primary flex-grow-1 clay-button" id="btn-confirm-answer" disabled>
-                      <i class="bi bi-check-lg me-2"></i>Confirmar
-                    </button>
-                    <button class="btn btn-outline-secondary clay-button" id="btn-mark-review">
-                      <i class="bi bi-flag me-2"></i>Revisão
-                    </button>
-                    <button class="btn btn-success clay-button" id="btn-submit-exam" style="display: none;">
-                      <i class="bi bi-send me-2"></i>Entregar
-                    </button>
-                    <button class="btn btn-outline-secondary" id="btn-next-question" disabled>
-                      Próxima<i class="bi bi-arrow-right ms-2"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Explanation (shown after confirmation in training mode) -->
-              <div id="explanation-card" class="card border-0 clay-card bg-success bg-opacity-10 d-none">
-                <div class="card-body p-4">
-                  <h4 class="card-title h5 mb-3">
-                    <i class="bi bi-lightbulb me-2"></i>Explicação
-                  </h4>
-                  <p id="explanation-text" class="mb-0">Explicação da resposta aparecerá aqui</p>
-                </div>
-              </div>
+            <div id="explanation-card" class="explanation-card d-none">
+              <h4><i class="bi bi-lightbulb-fill me-2"></i>Explicação</h4>
+              <p id="explanation-text" class="mb-0">Explicação da resposta aparecerá aqui</p>
             </div>
           </div>
         </section>
@@ -214,7 +299,7 @@
             <div class="col-12 col-lg-8">
               <div class="card border-0 clay-card">
                 <div class="card-body p-4 text-center">
-                  <h2 class="card-title h3 mb-4">Resultado do Simulado</h2>
+                  <h2 class="card-title h3 mb-4" id="result-title">Resultado do Simulado</h2>
                   
                   <div class="display-1 fw-bold mb-3" id="result-percentage">0%</div>
                   
@@ -245,16 +330,63 @@
                     </div>
                   </div>
 
-                  <div class="d-flex gap-3 justify-content-center">
-                    <button class="btn btn-primary clay-button" id="btn-review-answers">
+                  <div class="d-grid gap-2 d-sm-flex justify-content-center">
+                    <button class="btn btn-primary clay-button" id="btn-review-answers" aria-expanded="false" aria-controls="answer-review-container">
                       <i class="bi bi-eye me-2"></i>Revisar Respostas
                     </button>
                     <button class="btn btn-outline-secondary" id="btn-back-home-results">
                       <i class="bi bi-house me-2"></i>Início
                     </button>
                   </div>
+                  <div id="save-result-status" class="d-none text-start" role="status" aria-live="polite"></div>
                 </div>
+                <div id="answer-review-container" class="mt-4 d-none" role="region" aria-label="Revisão das respostas" aria-live="polite"></div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="mb-5 d-none">
+          <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+              <button class="btn btn-outline-secondary mb-3" id="btn-back-home-dashboard">
+                <i class="bi bi-arrow-left me-2"></i>Voltar
+              </button>
+              <h2 class="h3 mb-3">Meu desempenho</h2>
+              <div id="dashboard-status" class="alert d-none" role="status" aria-live="polite"></div>
+              <div id="dashboard-content"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Master Admin Section -->
+        <section id="admin-users-section" class="admin-users-section d-none">
+          <div class="admin-users-heading">
+            <button class="btn btn-quiet" id="btn-back-home-admin">
+              <i class="bi bi-arrow-left me-2"></i>Início
+            </button>
+            <div>
+              <p class="section-eyebrow mb-1">ÁREA ADMINISTRATIVA · MASTER</p>
+              <h2>Perfis e atividade</h2>
+              <p class="admin-users-subtitle">Acompanhe o uso da plataforma e gerencie contas cadastradas.</p>
+            </div>
+            <button class="btn btn-quiet" id="admin-users-refresh">
+              <i class="bi bi-arrow-clockwise me-2"></i>Atualizar
+            </button>
+          </div>
+          <div id="admin-users-status" class="alert d-none" role="status" aria-live="polite"></div>
+          <div id="admin-users-summary" class="admin-metrics-grid"></div>
+          <div class="admin-users-table-panel">
+            <div id="admin-users-table"></div>
+            <div class="admin-users-pagination">
+              <button class="btn btn-quiet btn-sm" id="admin-users-previous" disabled>
+                <i class="bi bi-arrow-left me-1"></i>Anterior
+              </button>
+              <span id="admin-users-page-label" aria-live="polite"></span>
+              <button class="btn btn-quiet btn-sm" id="admin-users-next" disabled>
+                Próxima<i class="bi bi-arrow-right ms-1"></i>
+              </button>
             </div>
           </div>
         </section>
@@ -270,6 +402,7 @@
       <div class="offcanvas-body">
         <!-- Profile Section -->
         <div class="mb-4">
+          <div id="auth-status" class="alert d-none" role="status" aria-live="polite"></div>
           <div id="profile-logged-out" class="text-center py-4">
             <button class="btn btn-outline-light w-100 clay-button" id="btn-google-login">
               <i class="bi bi-google me-2"></i>Entrar com Google
@@ -278,9 +411,10 @@
           <div id="profile-logged-in" class="d-none">
             <div class="text-center mb-4">
               <div class="mb-3">
-                <div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                <div class="profile-avatar-fallback mx-auto" id="user-avatar-fallback">
                   <i class="bi bi-person fs-1"></i>
                 </div>
+                <img id="user-avatar" class="profile-avatar rounded-circle d-none" alt="Foto do perfil" referrerpolicy="no-referrer">
               </div>
               <h5 class="mb-1" id="user-name">Nome do Usuário</h5>
               <p class="text-secondary small mb-0" id="user-email">email@exemplo.com</p>
@@ -288,6 +422,9 @@
             <div class="d-grid gap-2">
               <button class="btn btn-primary clay-button" id="btn-dashboard">
                 <i class="bi bi-speedometer2 me-2"></i>Dashboard
+              </button>
+              <button class="btn btn-neon d-none" id="btn-admin-users">
+                <i class="bi bi-shield-lock-fill me-2"></i>Administração
               </button>
               <button class="btn btn-outline-danger clay-button" id="btn-logout">
                 <i class="bi bi-box-arrow-right me-2"></i>Sair
@@ -301,17 +438,7 @@
         <!-- AWS Resources -->
         <div>
           <h6 class="text-uppercase text-secondary small fw-bold mb-3">Recursos AWS</h6>
-          <div class="d-grid gap-2">
-            <a href="https://skillbuilder.aws/" target="_blank" class="btn btn-outline-secondary text-start clay-button">
-              <i class="bi bi-book me-2"></i>AWS Skill Builder
-            </a>
-            <a href="https://docs.aws.amazon.com/" target="_blank" class="btn btn-outline-secondary text-start clay-button">
-              <i class="bi bi-file-text me-2"></i>AWS Documentation
-            </a>
-            <a href="https://aws.amazon.com/certification/certification-guide/" target="_blank" class="btn btn-outline-secondary text-start clay-button">
-              <i class="bi bi-mortarboard me-2"></i>Exam Guides
-            </a>
-          </div>
+          <div id="aws-resources-content" class="d-grid gap-2" aria-label="Links de recursos AWS"></div>
         </div>
       </div>
     </div>

@@ -73,6 +73,9 @@ export class DashboardUI {
     // Renderiza estatísticas gerais
     this.renderGeneralStats();
 
+    // Renderiza histórico recente
+    this.renderRecentHistory();
+
     // Renderiza desempenho por certificação
     this.renderPerformanceByCertification();
 
@@ -132,6 +135,56 @@ export class DashboardUI {
       </div>
     `;
 
+    this.container.appendChild(section);
+  }
+
+  renderRecentHistory() {
+    const results = this.dashboardService.getRecentResults();
+    const section = document.createElement('section');
+    section.className = 'dashboard-section mb-4';
+
+    const heading = document.createElement('h5');
+    heading.className = 'mb-3';
+    heading.textContent = 'Simulados recentes';
+    section.appendChild(heading);
+
+    if (results.length === 0) {
+      const emptyState = document.createElement('div');
+      emptyState.className = 'alert alert-info';
+      emptyState.textContent = 'Seus simulados concluídos aparecerão aqui.';
+      section.appendChild(emptyState);
+      this.container.appendChild(section);
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'list-group';
+    results.forEach(result => {
+      const item = document.createElement('div');
+      item.className = 'list-group-item d-flex flex-column flex-sm-row justify-content-between gap-2';
+
+      const details = document.createElement('div');
+      const certification = document.createElement('div');
+      certification.className = 'fw-semibold';
+      certification.textContent = result.certifications?.name || 'Certificação';
+      const metadata = document.createElement('small');
+      metadata.className = 'text-muted';
+      const submittedAt = result.submitted_at
+        ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          .format(new Date(result.submitted_at))
+        : 'Data indisponível';
+      metadata.textContent = `${result.certifications?.code || ''} · ${submittedAt}`;
+      details.append(certification, metadata);
+
+      const score = document.createElement('div');
+      score.className = 'fw-bold align-self-sm-center';
+      score.textContent = `${Number(result.score).toFixed(1)}%`;
+
+      item.append(details, score);
+      list.appendChild(item);
+    });
+
+    section.appendChild(list);
     this.container.appendChild(section);
   }
 

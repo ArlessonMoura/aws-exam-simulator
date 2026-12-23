@@ -31,13 +31,8 @@ export class CertificationSelection {
    * Carrega as certificações do Supabase
    */
   async loadCertifications() {
-    try {
-      this.certifications = await getAllCertificationsWithDomains();
-      console.log('Certificações carregadas:', this.certifications.length);
-    } catch (error) {
-      console.error('Erro ao carregar certificações:', error);
-      this.showError('Erro ao carregar certificações. Tente novamente mais tarde.');
-    }
+    this.certifications = await getAllCertificationsWithDomains();
+    console.log('Certificações carregadas:', this.certifications.length);
   }
 
   /**

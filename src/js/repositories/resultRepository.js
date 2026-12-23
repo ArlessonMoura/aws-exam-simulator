@@ -3,6 +3,7 @@
 
 import { supabase } from './supabaseClient.js';
 import { getCurrentUser } from './supabaseClient.js';
+import { createExamAttempt, completeExamAttempt } from './examRepository.js';
 
 /**
  * Salva o resultado de um exame no Supabase
@@ -14,7 +15,7 @@ import { getCurrentUser } from './supabaseClient.js';
  * @param {number} resultData.correctAnswers - Respostas corretas
  * @param {number} resultData.score - Pontuação (0-100)
  * @param {number} resultData.timeElapsedSeconds - Tempo decorrido
- * @param {Array} resultData.domainPerformance - Desempenho por domínio
+ * @param {Object<string, {total: number, correct: number, wrong: number, unanswered: number, percentage: number}>} [resultData.domainPerformance] - Desempenho por domínio
  * @returns {Promise<Object>} - Resultado salvo
  */
 export async function saveExamResult(resultData) {
@@ -36,8 +37,6 @@ export async function saveExamResult(resultData) {
     }
 
     // Salva no Supabase usando examRepository
-    const { createExamAttempt, completeExamAttempt } = await import('./examRepository.js');
-
     // Se não tem examAttemptId, cria uma nova tentativa
     let examAttemptId = resultData.examAttemptId;
     if (!examAttemptId) {
@@ -55,13 +54,9 @@ export async function saveExamResult(resultData) {
     const completedAttempt = await completeExamAttempt(examAttemptId, {
       correctAnswers: resultData.correctAnswers,
       score: resultData.score,
-      timeElapsedSeconds: resultData.timeElapsedSeconds
+      timeElapsedSeconds: resultData.timeElapsedSeconds,
+      domainPerformance: resultData.domainPerformance
     });
-
-    // Salva desempenho por domínio (se fornecido)
-    if (resultData.domainPerformance && resultData.domainPerformance.length > 0) {
-      await saveDomainPerformance(examAttemptId, resultData.domainPerformance);
-    }
 
     return {
       success: true,
@@ -74,38 +69,6 @@ export async function saveExamResult(resultData) {
       success: false,
       error: error.message
     };
-  }
-}
-
-/**
- * Salva desempenho por domínio
- * @param {string} examAttemptId - ID da tentativa de exame
- * @param {Array} domainPerformance - Array de desempenho por domínio
- * @returns {Promise<Object>} - Resultado do salvamento
- */
-async function saveDomainPerformance(examAttemptId, domainPerformance) {
-  try {
-    // Nota: Em uma implementação completa, teríamos uma tabela específica
-    // para desempenho por domínio. Por enquanto, vamos armazenar como JSON
-    // na tabela exam_attempts ou criar uma tabela separada.
-
-    // Para simplificar, vamos adicionar como metadata na tentativa
-    const { error } = await supabase
-      .from('exam_attempts')
-      .update({
-        domain_performance: domainPerformance
-      })
-      .eq('id', examAttemptId);
-
-    if (error) {
-      console.error('Erro ao salvar desempenho por domínio:', error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  } catch (error) {
-    console.error('Erro ao salvar desempenho por domínio:', error);
-    return { success: false, error: error.message };
   }
 }
 

@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+!.env.import.example
+/local-questions/*.json
+/local-questions/**/*.json
+/supabase/migrations-local/
 
 # Editor directories and files
 .vscode/*

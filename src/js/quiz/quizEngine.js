@@ -224,7 +224,9 @@ export class QuizEngine {
      * @returns {Object} - { answered: number, total: number, percentage: number }
      */
     getProgress() {
-        const answered = Object.keys(this.userAnswers).length;
+        const answered = this.questions.filter(
+            question => this.getUserAnswers(question.id).length > 0
+        ).length;
         const total = this.questions.length;
         const percentage = total > 0 ? Math.round((answered / total) * 100) : 0;
 
@@ -236,7 +238,7 @@ export class QuizEngine {
      * @returns {number} - Quantidade de questões não respondidas
      */
     getUnansweredCount() {
-        return this.questions.length - Object.keys(this.userAnswers).length;
+        return this.questions.length - this.getProgress().answered;
     }
 
     /**

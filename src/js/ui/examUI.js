@@ -2,6 +2,7 @@
 // Interface de usuário para modo simulado
 
 import { ExamMode } from '../quiz/examMode.js';
+import { QuizEngine } from '../quiz/quizEngine.js';
 
 /**
  * Exam UI - Gerencia a interface do modo simulado
@@ -19,8 +20,9 @@ export class ExamUI {
      * @param {Array} questions - Array de questões
      * @param {number} timeLimit - Limite de tempo em segundos
      */
-    start(questions, timeLimit) {
+    start(questions, timeLimit, options = {}) {
         this.currentQuestions = questions;
+        this.onSubmitted = options.onSubmitted || null;
 
         // Criar Quiz Engine
         const quizEngine = new QuizEngine({
@@ -58,8 +60,13 @@ export class ExamUI {
     showQuizSection() {
         this.elements.homeSection.classList.add('d-none');
         this.elements.jsonUploadSection.classList.add('d-none');
+        this.elements.supabaseSection.classList.add('d-none');
+        this.elements.dashboardSection.classList.add('d-none');
+        this.elements.adminUsersSection.classList.add('d-none');
         this.elements.quizSection.classList.remove('d-none');
         this.elements.resultsSection.classList.add('d-none');
+        this.elements.examNavigationPanel.classList.remove('d-none');
+        document.body.classList.add('quiz-active');
     }
 
     /**
@@ -77,6 +84,7 @@ export class ExamUI {
         this.elements.quizModeBadge.textContent = 'SIMULADO';
         this.elements.quizProgressBadge.textContent = 
             `${state.currentQuestionIndex + 1}/${state.totalQuestions}`;
+        this.elements.questionIndexLabel.textContent = String(state.currentQuestionIndex + 1).padStart(2, '0');
 
         // Mostrar timer
         this.elements.quizTimer.classList.remove('d-none');
@@ -84,6 +92,9 @@ export class ExamUI {
 
         // Atualizar texto da questão
         this.elements.questionText.textContent = currentQuestion.enunciado;
+        this.elements.questionTypeLabel.textContent = currentQuestion.tipo === 'unica'
+            ? 'RESPOSTA ÚNICA'
+            : 'MÚLTIPLAS RESPOSTAS';
 
         // Renderizar alternativas
         this.renderAlternatives(currentQuestion, state);
@@ -179,6 +190,7 @@ export class ExamUI {
         
         // Se for a última questão, mostrar botão de entrega em vez de próxima
         const isLastQuestion = state.currentQuestionIndex === state.totalQuestions - 1;
+        this.elements.btnNextQuestion.disabled = isLastQuestion;
         
         if (isLastQuestion) {
             this.elements.btnNextQuestion.classList.add('d-none');
@@ -227,6 +239,7 @@ export class ExamUI {
     handleExamSubmitted(result) {
         this.stopTimerDisplay();
         this.showResults(result);
+        this.onSubmitted?.(result);
     }
 
     /**
@@ -234,8 +247,38 @@ export class ExamUI {
      * @param {Object} navState - Estado do painel de navegação
      */
     handleNavigationPanelUpdate(navState) {
-        // Será implementado quando criarmos o painel de navegação
-        console.log('Navigation panel update:', navState);
+        const container = this.elements.examQuestionNavigation;
+        container.replaceChildren();
+
+        navState.questions.forEach(question => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `btn btn-sm ${question.isCurrent
+                ? 'btn-primary'
+                : question.isMarked
+                    ? 'btn-warning'
+                    : question.isAnswered
+                        ? 'btn-outline-success'
+                        : 'btn-outline-secondary'}`;
+            button.textContent = String(question.index + 1);
+
+            const status = [
+                question.isCurrent ? 'atual' : null,
+                question.isAnswered ? 'respondida' : 'não respondida',
+                question.isMarked ? 'marcada para revisão' : null
+            ].filter(Boolean).join(', ');
+            button.setAttribute('aria-label', `Questão ${question.index + 1}, ${status}`);
+            if (question.isCurrent) {
+                button.setAttribute('aria-current', 'step');
+            }
+
+            button.addEventListener('click', () => {
+                this.examMode.goToQuestion(question.index);
+                this.updateUI();
+            });
+
+            container.appendChild(button);
+        });
     }
 
     /**
@@ -292,6 +335,15 @@ export class ExamUI {
         this.updateUI();
     }
 
+    toggleReview() {
+        if (this.examMode.getState().isMarked) {
+            this.examMode.unmarkForReview();
+        } else {
+            this.examMode.markForReview();
+        }
+        this.updateUI();
+    }
+
     /**
      * Entrega o simulado
      */
@@ -334,8 +386,13 @@ export class ExamUI {
     showHomeSection() {
         this.elements.homeSection.classList.remove('d-none');
         this.elements.jsonUploadSection.classList.add('d-none');
+        this.elements.supabaseSection.classList.add('d-none');
+        this.elements.dashboardSection.classList.add('d-none');
+        this.elements.adminUsersSection.classList.add('d-none');
         this.elements.quizSection.classList.add('d-none');
         this.elements.resultsSection.classList.add('d-none');
+        this.elements.examNavigationPanel.classList.add('d-none');
+        document.body.classList.remove('quiz-active');
     }
 
     /**
@@ -345,16 +402,22 @@ export class ExamUI {
     showResults(result) {
         // Esconder seção de quiz
         this.elements.quizSection.classList.add('d-none');
+        document.body.classList.remove('quiz-active');
 
         // Mostrar seção de resultados
         this.elements.resultsSection.classList.remove('d-none');
 
         // Preencher dados
+        this.elements.resultTitle.textContent = 'Resultado do Simulado';
         this.elements.resultPercentage.textContent = result.percentage + '%';
         this.elements.resultCorrect.textContent = result.correctAnswers;
         this.elements.resultWrong.textContent = result.wrongAnswers;
         this.elements.resultUnanswered.textContent = result.unanswered;
         this.elements.resultTotal.textContent = result.totalQuestions;
+        this.elements.answerReviewContainer.replaceChildren();
+        this.elements.answerReviewContainer.classList.add('d-none');
+        this.elements.btnReviewAnswers.setAttribute('aria-expanded', 'false');
+        this.elements.btnReviewAnswers.innerHTML = '<i class="bi bi-eye me-2"></i>Revisar Respostas';
     }
 
     /**

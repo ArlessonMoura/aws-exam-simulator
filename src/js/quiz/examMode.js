@@ -218,11 +218,6 @@ export class ExamMode {
             return { canSubmit: false, reason: 'Exame já entregue' };
         }
 
-        const canFinish = this.quizEngine.canFinish();
-        if (!canFinish.canFinish) {
-            return canFinish;
-        }
-
         return { canSubmit: true, reason: '' };
     }
 
@@ -242,10 +237,6 @@ export class ExamMode {
         this.isExamSubmitted = true;
         this.quizEngine.finish();
 
-        if (this.callbacks.onExamSubmitted) {
-            this.callbacks.onExamSubmitted(this.quizEngine.getResult());
-        }
-
         return true;
     }
 
@@ -258,6 +249,7 @@ export class ExamMode {
         if (data.question) {
             this.currentAnswer = this.quizEngine.getUserAnswers(data.question.id);
         }
+        this.notifyNavigationPanelUpdate();
     }
 
     /**
@@ -284,8 +276,6 @@ export class ExamMode {
             this.callbacks.onTimeExpired();
         }
         
-        // Auto-submeter quando o tempo expira
-        this.submitExam();
     }
 
     /**
@@ -372,11 +362,12 @@ export class ExamMode {
         const progress = this.quizEngine.getProgress();
         const result = this.quizEngine.getResult();
 
-        if (!result) {
+        if (!this.quizEngine.isFinished) {
             return {
                 answered: progress.answered,
                 total: progress.total,
                 percentage: progress.percentage,
+                unanswered: this.quizEngine.getUnansweredCount(),
                 timeRemaining: this.quizEngine.timeRemaining
             };
         }

@@ -178,7 +178,8 @@ export async function getCertificationConfig(certificationId) {
       timeLimit: certification.time_limit_seconds,
       timeLimitMinutes: Math.round(certification.time_limit_seconds / 60),
       domains: domains.map(domain => ({
-        id: domain.domain_id,
+        id: domain.id,
+        domainId: domain.domain_id,
         name: domain.name,
         weight: domain.weight
       })),

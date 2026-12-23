@@ -54,14 +54,11 @@ export class CertificationSelection {
     }
 
     const container = document.createElement('div');
-    container.className = 'certification-grid row g-3';
+    container.className = 'certification-grid';
 
     this.certifications.forEach(cert => {
       const card = this.createCertificationCard(cert);
-      const column = document.createElement('div');
-      column.className = 'col-12 col-md-6 col-xl-4';
-      column.appendChild(card);
-      container.appendChild(column);
+      container.appendChild(card);
     });
 
     this.container.appendChild(container);
@@ -82,29 +79,25 @@ export class CertificationSelection {
 
     card.innerHTML = `
       <div class="card-body">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
-          <div>
+        <div class="certification-card-heading">
+          <div class="certification-card-title">
             <h5 class="card-title mb-1">${cert.name}</h5>
             <h6 class="card-subtitle mb-2 text-muted">${cert.code}</h6>
           </div>
           <span class="badge bg-primary">${cert.total_questions} questões</span>
         </div>
-        <p class="card-text small mb-2">${cert.description || ''}</p>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <div class="p-2 rounded bg-light">
-              <small class="text-muted d-block">Tempo</small>
-              <strong>${timeMinutes} min</strong>
-            </div>
+        <p class="card-text certification-card-description">${cert.description || ''}</p>
+        <div class="certification-card-metadata">
+          <div class="certification-card-metric">
+            <small class="text-muted d-block">Tempo</small>
+            <strong>${timeMinutes} min</strong>
           </div>
-          <div class="col-6">
-            <div class="p-2 rounded bg-light">
-              <small class="text-muted d-block">Domínios</small>
-              <strong>${domainCount}</strong>
-            </div>
+          <div class="certification-card-metric">
+            <small class="text-muted d-block">Domínios</small>
+            <strong>${domainCount}</strong>
           </div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="certification-card-actions">
           <button class="btn btn-primary btn-sm select-cert-btn" data-mode="training">
             <i class="bi bi-lightbulb me-1"></i>Treino
           </button>

@@ -12,7 +12,7 @@ export function createQuestionAuthoringPrompt(certification) {
     nome: domain.name,
   }));
   const template = {
-    nomeSimulado: `Questões autorais para ${certification.code}`,
+    nomeSimulado: `Questões para ${certification.code}`,
     descricao: 'Questões originais para estudo.',
     tags: ['AWS', certification.code],
     questoes: [

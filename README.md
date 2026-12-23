@@ -166,7 +166,7 @@ Os fluxos de importação master/CLI aceitam pacotes JSON com o seguinte formato
         }
       ],
       "respostasCorretas": ["b"],
-      "explicacao": "Explicação da resposta."
+      "explicacao": "a: incorreta, pois [...]. b: correta, pois [...]. c: incorreta, pois [...]. d: incorreta, pois [...]."
     }
   ]
 }

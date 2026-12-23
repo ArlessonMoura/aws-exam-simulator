@@ -67,6 +67,9 @@ test('generates stable source keys and a certification-scoped AI authoring promp
   });
   assert.match(prompt, /ai-services/);
   assert.match(prompt, /"respostasCorretas"/);
+  assert.match(prompt, /justifique objetivamente cada alternativa/);
+  assert.match(prompt, /por que cada opção incorreta está errada/);
+  assert.match(prompt, /não deixe alternativas sem justificativa/);
   assert.match(prompt, /somente um objeto JSON válido/);
 
   const adminCandidates = await makeSourceKeyCandidates(

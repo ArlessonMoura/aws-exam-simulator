@@ -1,44 +1,47 @@
-import { getAllCertificationsWithDomains } from '../repositories/certificationRepository.js';
-import { importAdminQuestionPackage } from '../admin/adminUsersService.js';
 import { validateQuestionImportPackage } from '../../../supabase/functions/_shared/questionImport.js';
+import { importAdminQuestionPackage } from '../admin/adminUsersService.js';
+import { getAllCertificationsWithDomains } from '../repositories/certificationRepository.js';
 import { isSupabaseConfigured } from '../repositories/supabaseClient.js';
 
 const MAX_FILE_BYTES = 1_000_000;
 const MAX_QUESTIONS = 250;
 
 export function createQuestionAuthoringPrompt(certification) {
-  const domains = (certification.domains || []).map(domain => ({
+  const domains = (certification.domains || []).map((domain) => ({
     slug: domain.domain_id,
-    nome: domain.name
+    nome: domain.name,
   }));
   const template = {
     nomeSimulado: `Questões autorais para ${certification.code}`,
     descricao: 'Questões originais para estudo.',
     tags: ['AWS', certification.code],
-    questoes: [{
-      id: 1,
-      dominio: domains[0]?.slug || 'slug-do-dominio',
-      enunciado: 'Enunciado da questão.',
-      tipo: 'unica',
-      alternativas: [
-        { id: 'a', texto: 'Alternativa A' },
-        { id: 'b', texto: 'Alternativa B' },
-        { id: 'c', texto: 'Alternativa C' },
-        { id: 'd', texto: 'Alternativa D' }
-      ],
-      respostasCorretas: ['a'],
-      explicacao: 'Explique por que a resposta está correta.'
-    }]
+    questoes: [
+      {
+        id: 1,
+        dominio: domains[0]?.slug || 'slug-do-dominio',
+        enunciado: 'Enunciado da questão.',
+        tipo: 'unica',
+        alternativas: [
+          { id: 'a', texto: 'Alternativa A' },
+          { id: 'b', texto: 'Alternativa B' },
+          { id: 'c', texto: 'Alternativa C' },
+          { id: 'd', texto: 'Alternativa D' },
+        ],
+        respostasCorretas: ['a'],
+        explicacao:
+          'a: correta porque [...]. b: incorreta porque [...]. c: incorreta porque [...]. d: incorreta porque [...].',
+      },
+    ],
   };
 
   return [
-    'Crie um pacote de questões AUTORAIS para estudo da certificação AWS abaixo.',
-    'Use os documentos e demais materiais anexados como fontes de referência. Não copie questões ou trechos protegidos; formule perguntas e alternativas originais, confira a exatidão técnica e não invente fatos. Distribua as questões pelos domínios permitidos.',
+    'Crie um pacote de questões para estudo da certificação AWS abaixo.',
+    'Use os documentos e demais materiais anexados como fontes de referência e/ou use documentação oficial AWS e materiais oficiais AWS como fonte de referência. Formule perguntas e alternativas, confira a exatidão técnica e não invente fatos. Distribua as questões pelos domínios permitidos.',
     `Certificação: ${certification.name} (${certification.code}).`,
     `Domínios permitidos (use exatamente o slug): ${JSON.stringify(domains)}.`,
-    'Regras: cada questão precisa ter um id único no pacote, o dominio precisa ser um dos slugs acima, tipo deve ser "unica" ou "multipla", alternativas devem usar IDs únicos entre "a" e "h", respostasCorretas deve referenciar IDs existentes, questões "unica" têm exatamente uma resposta correta e questões "multipla" têm duas ou mais. Inclua uma explicação clara.',
+    'Regras: cada questão precisa ter um id único no pacote, o dominio precisa ser um dos slugs acima, tipo deve ser "unica" ou "multipla", alternativas devem usar IDs únicos entre "a" e "h", respostasCorretas deve referenciar IDs existentes, questões "unica" têm exatamente uma resposta correta e questões "multipla" têm duas ou mais. No campo "explicacao", justifique objetivamente cada alternativa: por que cada opção correta está correta e por que cada opção incorreta está errada, identificando-as pelo ID. Relacione cada justificativa ao enunciado; não use explicações genéricas, não se limite a repetir o gabarito e não deixe alternativas sem justificativa.',
     'Retorne somente um objeto JSON válido, sem Markdown, comentários, texto antes ou depois, nem campos fora do formato abaixo:',
-    JSON.stringify(template, null, 2)
+    JSON.stringify(template, null, 2),
   ].join('\n\n');
 }
 
@@ -73,26 +76,33 @@ export class AdminQuestionImportUI {
   async initialize() {
     if (this.initialized) return;
     if (!isSupabaseConfigured()) {
-      this.setStatus('Configure o Supabase antes de usar a importação administrativa.', 'danger');
+      this.setStatus(
+        'Configure o Supabase antes de usar a importação administrativa.',
+        'danger',
+      );
       return;
     }
 
     this.setStatus('Carregando certificações e domínios...', 'info');
     try {
       this.certifications = await getAllCertificationsWithDomains();
-      this.certificationSelect.replaceChildren(new Option('Selecione uma certificação', ''));
-      this.certifications.forEach(certification => {
-        this.certificationSelect.add(new Option(
-          `${certification.code} — ${certification.name}`,
-          certification.id
-        ));
+      this.certificationSelect.replaceChildren(
+        new Option('Selecione uma certificação', ''),
+      );
+      this.certifications.forEach((certification) => {
+        this.certificationSelect.add(
+          new Option(`${certification.code} — ${certification.name}`, certification.id),
+        );
       });
       this.initialized = true;
       this.status.classList.add('d-none');
       this.updateControls();
     } catch (error) {
       console.error('Falha ao carregar certificações para importação:', error);
-      this.setStatus(`Não foi possível carregar as certificações: ${error.message}`, 'danger');
+      this.setStatus(
+        `Não foi possível carregar as certificações: ${error.message}`,
+        'danger',
+      );
     }
   }
 
@@ -103,7 +113,10 @@ export class AdminQuestionImportUI {
 
     this.isBusy = true;
     this.clearPreview();
-    this.setStatus('Lendo e validando o pacote. Nenhuma alteração foi feita no banco.', 'info');
+    this.setStatus(
+      'Lendo e validando o pacote. Nenhuma alteração foi feita no banco.',
+      'info',
+    );
     this.updateControls();
     try {
       if (!file.name.toLowerCase().endsWith('.json')) {
@@ -122,17 +135,25 @@ export class AdminQuestionImportUI {
       } catch (error) {
         throw new Error(`O arquivo não contém JSON válido: ${error.message}`);
       }
-      if (!Array.isArray(packageData?.questoes) ||
-          packageData.questoes.length < 1 ||
-          packageData.questoes.length > MAX_QUESTIONS) {
+      if (
+        !Array.isArray(packageData?.questoes) ||
+        packageData.questoes.length < 1 ||
+        packageData.questoes.length > MAX_QUESTIONS
+      ) {
         throw new Error('O pacote deve conter de 1 a 250 questões.');
       }
 
-      const domainSlugs = (certification.domains || []).map(domain => domain.domain_id);
+      const domainSlugs = (certification.domains || []).map((domain) => domain.domain_id);
       const validation = validateQuestionImportPackage(packageData, domainSlugs);
       if (!validation.valid) {
-        this.renderMessages('Corrija os problemas abaixo antes de importar:', validation.errors);
-        this.setStatus('A validação encontrou erros. Nenhuma alteração foi feita no banco.', 'danger');
+        this.renderMessages(
+          'Corrija os problemas abaixo antes de importar:',
+          validation.errors,
+        );
+        this.setStatus(
+          'A validação encontrou erros. Nenhuma alteração foi feita no banco.',
+          'danger',
+        );
         return;
       }
 
@@ -140,13 +161,16 @@ export class AdminQuestionImportUI {
         certificationId: certification.id,
         fileName: file.name,
         packageData,
-        questionCount: packageData.questoes.length
+        questionCount: packageData.questoes.length,
       };
       this.renderMessages(
         `${file.name}: ${packageData.questoes.length} questões válidas para ${certification.code}.`,
-        validation.warnings
+        validation.warnings,
       );
-      this.setStatus('Prévia validada. Confirme “Enviar para o banco” para gravar as questões.', 'success');
+      this.setStatus(
+        'Prévia validada. Confirme “Enviar para o banco” para gravar as questões.',
+        'success',
+      );
     } catch (error) {
       this.setStatus(error.message, 'danger');
     } finally {
@@ -157,23 +181,31 @@ export class AdminQuestionImportUI {
 
   async importFile() {
     const pending = this.pendingImport;
-    if (!pending ||
-        pending.certificationId !== this.certificationSelect.value ||
-        pending.fileName !== this.fileInput.files?.[0]?.name) {
+    if (
+      !pending ||
+      pending.certificationId !== this.certificationSelect.value ||
+      pending.fileName !== this.fileInput.files?.[0]?.name
+    ) {
       this.clearPreview();
-      this.setStatus('Valide novamente o arquivo e a certificação antes de importar.', 'warning');
+      this.setStatus(
+        'Valide novamente o arquivo e a certificação antes de importar.',
+        'warning',
+      );
       this.updateControls();
       return;
     }
 
     this.isBusy = true;
-    this.setStatus(`Enviando ${pending.questionCount} questões para o Supabase...`, 'info');
+    this.setStatus(
+      `Enviando ${pending.questionCount} questões para o Supabase...`,
+      'info',
+    );
     this.updateControls();
     try {
       const result = await importAdminQuestionPackage({
         certificationId: pending.certificationId,
         sourceFile: pending.fileName,
-        packageData: pending.packageData
+        packageData: pending.packageData,
       });
       if (result.success !== true || result.importedCount !== pending.questionCount) {
         throw new Error('O serviço não confirmou a importação de todas as questões.');
@@ -182,12 +214,15 @@ export class AdminQuestionImportUI {
       this.pendingImport = null;
       this.fileInput.value = '';
       this.renderMessages(
-        `Importadas ${result.importedCount} questões para ${result.certificationCode}. Reimportar o mesmo arquivo atualiza os registros existentes.`
+        `Importadas ${result.importedCount} questões para ${result.certificationCode}. Reimportar o mesmo arquivo atualiza os registros existentes.`,
       );
       this.setStatus('Importação concluída com sucesso.', 'success');
     } catch (error) {
       console.error('Falha ao importar questões pelo painel administrativo:', error);
-      this.setStatus(`Não foi possível concluir a importação: ${error.message}`, 'danger');
+      this.setStatus(
+        `Não foi possível concluir a importação: ${error.message}`,
+        'danger',
+      );
     } finally {
       this.isBusy = false;
       this.updateControls();
@@ -200,7 +235,10 @@ export class AdminQuestionImportUI {
 
     try {
       await navigator.clipboard.writeText(createQuestionAuthoringPrompt(certification));
-      this.setStatus('Prompt e estrutura JSON copiados. Anexe os materiais de referência à IA.', 'success');
+      this.setStatus(
+        'Prompt e estrutura JSON copiados. Anexe os materiais de referência à IA.',
+        'success',
+      );
     } catch (error) {
       console.error('Falha ao copiar o prompt de criação de questões:', error);
       this.setStatus(`Não foi possível copiar o prompt: ${error.message}`, 'danger');
@@ -208,9 +246,11 @@ export class AdminQuestionImportUI {
   }
 
   getSelectedCertification() {
-    return this.certifications.find(certification =>
-      certification.id === this.certificationSelect.value
-    ) || null;
+    return (
+      this.certifications.find(
+        (certification) => certification.id === this.certificationSelect.value,
+      ) || null
+    );
   }
 
   clearPreview() {
@@ -230,7 +270,7 @@ export class AdminQuestionImportUI {
     if (details.length > 0) {
       const list = document.createElement('ul');
       list.className = 'mb-0';
-      details.forEach(detail => {
+      details.forEach((detail) => {
         const item = document.createElement('li');
         item.textContent = detail;
         list.appendChild(item);

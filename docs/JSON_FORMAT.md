@@ -24,7 +24,7 @@ Este é um exemplo de pacote aceito pelo aplicativo. Ele é um documento JSON de
         { "id": "b", "texto": "AWS Lambda" }
       ],
       "respostasCorretas": ["b"],
-      "explicacao": "AWS Lambda executa código sem exigir o provisionamento de servidores."
+      "explicacao": "a: incorreta, pois o Amazon EC2 exige que a capacidade computacional seja provisionada e gerenciada. b: correta, pois o AWS Lambda executa código sem provisionar servidores."
     }
   ]
 }
@@ -47,7 +47,7 @@ Este é um exemplo de pacote aceito pelo aplicativo. Ele é um documento JSON de
 - `tipo`: Tipo de questão - `"unica"` ou `"multipla"` (string)
 - `alternativas`: Array de alternativas (array de objetos)
 - `respostasCorretas`: Array com IDs das alternativas corretas (array de strings)
-- `explicacao`: Explicação da resposta (string)
+- `explicacao`: Justificativas em texto (string), explicando objetivamente por que cada alternativa correta está correta e por que cada alternativa incorreta está errada. Identifique cada opção pelo ID e relacione a justificativa ao enunciado; não deixe alternativas sem explicação.
 
 ### Nível da Alternativa
 
@@ -73,7 +73,7 @@ Questões onde apenas uma alternativa está correta. O usuário deve selecionar 
     {"id": "d", "texto": "Amazon VPC"}
   ],
   "respostasCorretas": ["b"],
-  "explicacao": "Amazon S3 (Simple Storage Service) é o serviço de armazenamento de objetos da AWS."
+  "explicacao": "a: incorreta, pois o Amazon EC2 fornece capacidade computacional, não armazenamento de objetos. b: correta, pois o Amazon S3 armazena objetos em buckets. c: incorreta, pois o Amazon RDS é um serviço de banco de dados relacional. d: incorreta, pois o Amazon VPC fornece redes virtuais isoladas."
 }
 ```
 
@@ -122,7 +122,7 @@ Questões onde múltiplas alternativas podem estar corretas. O usuário deve sel
     {"id": "d", "texto": "Amazon API Gateway"}
   ],
   "respostasCorretas": ["a", "c", "d"],
-  "explicacao": "AWS Lambda, Amazon DynamoDB e Amazon API Gateway são serviços serverless. Amazon EC2 requer gerenciamento de servidores."
+  "explicacao": "a: correta, pois o AWS Lambda executa código sem que o usuário gerencie servidores. b: incorreta, pois o Amazon EC2 exige provisionamento e gerenciamento de instâncias. c: correta, pois o Amazon DynamoDB é um banco NoSQL gerenciado. d: correta, pois o Amazon API Gateway oferece uma camada gerenciada para APIs. As opções corretas atendem ao enunciado por motivos distintos."
 }
 ```
 
@@ -171,6 +171,8 @@ Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mai
 // Questão múltipla
 "respostasCorretas": ["a", "c", "d"]
 ```
+
+O campo `explicacao` deve justificar **todas** as alternativas, não apenas resumir o gabarito: explique por que cada resposta correta atende ao enunciado e por que cada resposta incorreta não atende. Em questões de múltipla escolha, faça isso individualmente para cada opção, usando seu ID.
 
 ## Exemplo Completo
 

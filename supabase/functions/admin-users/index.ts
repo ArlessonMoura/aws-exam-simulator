@@ -1,6 +1,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {
+  makeSourceKeyCandidates,
+  mapQuestionForImport,
+  validateQuestionImportPackage
+} from '../_shared/questionImport.js';
 
 const ADMIN_EMAIL = 'arlessonmss@gmail.com';
+const MAX_IMPORT_BYTES = 1_000_000;
+const MAX_IMPORT_QUESTIONS = 250;
+const SOURCE_KEY_QUERY_SIZE = 75;
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -46,6 +54,10 @@ Deno.serve(async (request) => {
   }
 
   let payload: unknown;
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMPORT_BYTES + 100_000) {
+    return respond(413, { error: 'A solicitação excede o limite permitido para importação.' });
+  }
   try {
     payload = await request.json();
   } catch {
@@ -59,6 +71,160 @@ Deno.serve(async (request) => {
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false }
   });
+
+  if (body.action === 'import-questions') {
+    const certificationId = body.certificationId;
+    const sourceFile = body.sourceFile;
+    const packageData = body.package;
+    if (typeof certificationId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(certificationId)) {
+      return respond(400, { error: 'Selecione uma certificação válida.' });
+    }
+    if (typeof sourceFile !== 'string' || sourceFile.length > 120 ||
+        /[\/\\\u0000-\u001f]/.test(sourceFile) || !/\.json$/i.test(sourceFile)) {
+      return respond(400, { error: 'Nome de arquivo JSON inválido.' });
+    }
+
+    let packageSize: number;
+    try {
+      packageSize = new TextEncoder().encode(JSON.stringify(packageData)).length;
+    } catch {
+      return respond(400, { error: 'Pacote de questões inválido.' });
+    }
+    if (packageSize > MAX_IMPORT_BYTES) {
+      return respond(413, { error: 'O pacote JSON deve ter no máximo 1 MB.' });
+    }
+    if (!packageData || typeof packageData !== 'object' || Array.isArray(packageData) ||
+        !Array.isArray((packageData as Record<string, unknown>).questoes) ||
+        ((packageData as Record<string, unknown>).questoes as unknown[]).length < 1 ||
+        ((packageData as Record<string, unknown>).questoes as unknown[]).length > MAX_IMPORT_QUESTIONS) {
+      return respond(400, { error: 'O pacote deve conter de 1 a 250 questões.' });
+    }
+
+    const { data: certification, error: certificationError } = await adminClient
+      .from('certifications')
+      .select('id, code')
+      .eq('id', certificationId)
+      .maybeSingle();
+    if (certificationError) {
+      console.error('Falha ao consultar certificação para importação:', certificationError);
+      return respond(500, { error: 'Não foi possível consultar a certificação.' });
+    }
+    if (!certification) {
+      return respond(400, { error: 'A certificação selecionada não existe.' });
+    }
+
+    const { data: domains, error: domainsError } = await adminClient
+      .from('domains')
+      .select('id, domain_id')
+      .eq('certification_id', certificationId);
+    if (domainsError) {
+      console.error('Falha ao consultar domínios para importação:', domainsError);
+      return respond(500, { error: 'Não foi possível consultar os domínios da certificação.' });
+    }
+
+    const validation = validateQuestionImportPackage(
+      packageData,
+      (domains || []).map(domain => domain.domain_id)
+    );
+    if (!validation.valid) {
+      return respond(400, { error: 'O pacote contém erros de validação.', details: validation.errors });
+    }
+
+    const domainIdBySlug = new Map((domains || []).map(domain => [domain.domain_id, domain.id]));
+    const preparedQuestions = [];
+    for (const [index, question] of (packageData as { questoes: Record<string, unknown>[] }).questoes.entries()) {
+      const domainId = domainIdBySlug.get(question.dominio as string);
+      if (!domainId) {
+        return respond(400, {
+          error: `Questão ${index + 1}: domínio não pertence à certificação selecionada.`
+        });
+      }
+
+      try {
+        const sourceKeyCandidates = await makeSourceKeyCandidates(
+          certification.code,
+          `${certification.code}/${sourceFile}`,
+          sourceFile,
+          question.id as string | number,
+          question.dominio as string
+        );
+        preparedQuestions.push({
+          question,
+          domainId,
+          sourceKeyCandidates
+        });
+      } catch (error) {
+        return respond(400, {
+          error: `Questão ${index + 1}: ${error instanceof Error ? error.message : 'dados inválidos.'}`
+        });
+      }
+    }
+
+    const candidateKeys = [...new Set(preparedQuestions.flatMap(question => question.sourceKeyCandidates))];
+    const existingSourceKeys = new Set<string>();
+    for (let index = 0; index < candidateKeys.length; index += SOURCE_KEY_QUERY_SIZE) {
+      const { data, error } = await adminClient
+        .from('questions')
+        .select('source_key')
+        .in('source_key', candidateKeys.slice(index, index + SOURCE_KEY_QUERY_SIZE));
+      if (error) {
+        console.error('Falha ao consultar chaves de origem para importação:', error);
+        return respond(500, { error: 'Não foi possível consultar os registros existentes.' });
+      }
+      for (const row of data || []) {
+        if (row.source_key) existingSourceKeys.add(row.source_key);
+      }
+    }
+
+    const rows = [];
+    for (const [index, item] of preparedQuestions.entries()) {
+      const matches = [...new Set(item.sourceKeyCandidates.filter(key => existingSourceKeys.has(key)))];
+      if (matches.length > 1) {
+        return respond(409, {
+          error: `Questão ${index + 1} corresponde a mais de uma chave de origem existente. Resolva a duplicidade antes de reimportar.`
+        });
+      }
+      const sourceKey = matches[0] || item.sourceKeyCandidates[0];
+      try {
+        rows.push({
+          ...mapQuestionForImport(item.question, {
+            certificationId,
+            domainId: item.domainId,
+            sourceKey
+          }),
+          sourceKey
+        });
+      } catch (error) {
+        return respond(400, {
+          error: `Questão ${index + 1}: ${error instanceof Error ? error.message : 'dados inválidos.'}`
+        });
+      }
+    }
+
+    const { data: importedCount, error: importError } = await adminClient.rpc(
+      'admin_import_question_batch',
+      { p_rows: rows }
+    );
+    if (importError) {
+      console.error('Falha ao importar lote de questões:', importError);
+      return respond(500, {
+        error: 'Não foi possível importar o lote; nenhuma questão deste lote foi gravada.'
+      });
+    }
+    if (importedCount !== rows.length) {
+      console.error('Contagem inesperada na importação de questões:', importedCount);
+      return respond(500, {
+        error: 'O banco retornou uma contagem inesperada. Reimporte o mesmo arquivo para reconciliar os registros.'
+      });
+    }
+
+    return respond(200, {
+      success: true,
+      importedCount,
+      certificationCode: certification.code
+    });
+  }
 
   if (body.action === 'list') {
     const page = body.page === undefined ? 1 : Number(body.page);

@@ -1,7 +1,6 @@
 // Main Application Entry Point
 // AWS Certification Simulator
 
-import { JsonUploadHandler } from './ui/jsonUpload.js';
 import { TrainingUI } from './ui/trainingUI.js';
 import { ExamUI } from './ui/examUI.js';
 import { renderAnswerReview } from './ui/answerReviewUI.js';
@@ -11,6 +10,7 @@ import { DashboardUI } from './ui/dashboardUI.js';
 import { saveExamResult } from './repositories/resultRepository.js';
 import { saveQuestionAnswer } from './repositories/examRepository.js';
 import { AdminUsersUI } from './ui/adminUsersUI.js';
+import { AdminQuestionImportUI } from './ui/adminQuestionImportUI.js';
 import { getAllResources } from './config/awsResources.js';
 
 const MASTER_ADMIN_EMAIL = 'arlessonmss@gmail.com';
@@ -18,17 +18,16 @@ const MASTER_ADMIN_EMAIL = 'arlessonmss@gmail.com';
 // Application State
 const AppState = {
     currentSection: 'home-section',
-    jsonQuestions: null,
     quizMode: null, // 'training' or 'exam'
     activeQuizConfig: null,
     supabaseFlow: null,
     supabaseInitialization: null,
     dashboardUI: null,
     adminUsersUI: null,
+    adminQuestionImportUI: null,
     currentQuestionIndex: 0,
     userAnswers: {},
     quizResults: null,
-    jsonUploadHandler: null,
     trainingUI: null,
     examUI: null
 };
@@ -37,7 +36,6 @@ const AppState = {
 const elements = {
     // Sections
     homeSection: document.getElementById('home-section'),
-    jsonUploadSection: document.getElementById('json-upload-section'),
     supabaseSection: document.getElementById('supabase-section'),
     quizSection: document.getElementById('quiz-section'),
     resultsSection: document.getElementById('results-section'),
@@ -48,9 +46,7 @@ const elements = {
     adminUsersStatus: document.getElementById('admin-users-status'),
     
     // Navigation Buttons
-    btnUploadJson: document.getElementById('btn-upload-json'),
     btnSupabase: document.getElementById('btn-supabase'),
-    btnBackHome: document.getElementById('btn-back-home'),
     btnBackHomeSupabase: document.getElementById('btn-back-home-supabase'),
     btnBackToCertifications: document.getElementById('btn-back-to-certifications'),
     btnQuitQuiz: document.getElementById('btn-quit-quiz'),
@@ -58,11 +54,6 @@ const elements = {
     btnBackHomeDashboard: document.getElementById('btn-back-home-dashboard'),
     btnBackHomeAdmin: document.getElementById('btn-back-home-admin'),
     
-    // JSON Upload
-    jsonFileInput: document.getElementById('json-file-input'),
-    btnValidateJson: document.getElementById('btn-validate-json'),
-    btnCopyJsonModel: document.getElementById('btn-copy-json-model'),
-    validationResults: document.getElementById('validation-results'),
     supabaseStatus: document.getElementById('supabase-status'),
     supabaseCertifications: document.getElementById('supabase-certifications'),
     supabaseDomainPanel: document.getElementById('supabase-domain-panel'),
@@ -126,7 +117,6 @@ const elements = {
 function showSection(sectionId) {
     [
         elements.homeSection,
-        elements.jsonUploadSection,
         elements.supabaseSection,
         elements.quizSection,
         elements.resultsSection,
@@ -143,8 +133,6 @@ function showSection(sectionId) {
 // Event Listeners Setup
 function setupEventListeners() {
     // Navigation
-    elements.btnUploadJson.addEventListener('click', () => showSection('json-upload-section'));
-    elements.btnBackHome.addEventListener('click', () => showSection('home-section'));
     elements.btnBackHomeSupabase.addEventListener('click', () => showSection('home-section'));
     elements.btnBackToCertifications.addEventListener('click', () => {
         elements.supabaseConfigureStep.classList.add('d-none');
@@ -167,11 +155,6 @@ function setupEventListeners() {
     elements.btnBackHomeResults.addEventListener('click', () => showSection('home-section'));
     elements.btnBackHomeDashboard.addEventListener('click', () => showSection('home-section'));
     elements.btnBackHomeAdmin.addEventListener('click', () => showSection('home-section'));
-    
-    // JSON Upload
-    elements.jsonFileInput.addEventListener('change', (e) => handleFileSelect(e));
-    elements.btnValidateJson.addEventListener('click', () => validateAndLoadJson());
-    elements.btnCopyJsonModel.addEventListener('click', copyJsonModel);
     
     elements.btnSupabase.addEventListener('click', () => openSupabaseQuestionBank());
     elements.btnStartSupabaseQuiz.addEventListener('click', () => startSupabaseQuiz());
@@ -404,9 +387,15 @@ async function openAdminUsers() {
     if (!AppState.adminUsersUI) {
         AppState.adminUsersUI = new AdminUsersUI();
     }
+    if (!AppState.adminQuestionImportUI) {
+        AppState.adminQuestionImportUI = new AdminQuestionImportUI();
+    }
 
     try {
-        await AppState.adminUsersUI.initialize();
+        await Promise.all([
+            AppState.adminUsersUI.initialize(),
+            AppState.adminQuestionImportUI.initialize()
+        ]);
     } catch (error) {
         console.error('Falha ao carregar os perfis administrativos:', error);
     }
@@ -577,94 +566,10 @@ async function startSupabaseQuiz() {
     }
 }
 
-// JSON File Handling
-function handleFileSelect(event) {
-    if (AppState.jsonUploadHandler) {
-        AppState.jsonUploadHandler.handleFileSelect(event);
-    }
-}
-
-function copyJsonModel() {
-    const jsonModel = `{
-  "nomeSimulado": "AWS Certified AI Practitioner (AIF-C01)",
-  "descricao": "Descrição do simulado.",
-  "tags": ["AWS", "AI Practitioner", "AIF-C01"],
-  "questoes": [
-    {
-      "id": 1,
-      "dominio": "machine-learning",
-      "enunciado": "Texto da questão.",
-      "tipo": "unica",
-      "alternativas": [
-        {"id": "a", "texto": "Alternativa A"},
-        {"id": "b", "texto": "Alternativa B"},
-        {"id": "c", "texto": "Alternativa C"},
-        {"id": "d", "texto": "Alternativa D"}
-      ],
-      "respostasCorretas": ["b"],
-      "explicacao": "Explicação da resposta."
-    }
-  ]
-}`;
-    
-    navigator.clipboard.writeText(jsonModel).then(() => {
-        const originalText = elements.btnCopyJsonModel.innerHTML;
-        elements.btnCopyJsonModel.innerHTML = '<i class="bi bi-check me-1"></i>Copiado!';
-        setTimeout(() => {
-            elements.btnCopyJsonModel.innerHTML = originalText;
-        }, 2000);
-    }).catch(err => {
-        console.error('Erro ao copiar:', err);
-        alert('Erro ao copiar o modelo. Tente novamente.');
-    });
-}
-
-function validateAndLoadJson() {
-    if (AppState.jsonUploadHandler) {
-        AppState.jsonUploadHandler.validateAndLoad();
-    }
-}
-
-// Quiz Start from JSON (uses the globally stored JSON data)
-window.startQuizFromJson = function(mode) {
-    if (!window.currentJsonData) {
-        alert('Nenhum dado JSON carregado. Por favor, valide um arquivo primeiro.');
-        return;
-    }
-    
-    const questions = window.currentJsonData.questoes;
-    AppState.activeQuizConfig = null;
-    elements.saveResultStatus.classList.add('d-none');
-    elements.saveResultStatus.textContent = '';
-    
-    if (mode === 'training') {
-        AppState.quizMode = mode;
-        // Iniciar modo treino
-        if (!AppState.trainingUI) {
-            AppState.trainingUI = new TrainingUI(elements);
-        }
-        AppState.trainingUI.start(questions);
-    } else if (mode === 'exam') {
-        AppState.quizMode = mode;
-        // Iniciar modo simulado
-        // Para JSON, usamos um tempo padrão ou calculado
-        // Vamos usar 90 minutos (5400 segundos) como padrão para JSON
-        const timeLimit = 5400; // 90 minutos
-        
-        if (!AppState.examUI) {
-            AppState.examUI = new ExamUI(elements);
-        }
-        AppState.examUI.start(questions, timeLimit);
-    }
-};
-
 // Initialize Application
 async function initApp() {
     console.log('AWS Certification Simulator inicializado');
     renderAWSResources();
-    
-    // Initialize JSON Upload Handler
-    AppState.jsonUploadHandler = new JsonUploadHandler(elements);
     
     setupEventListeners();
 

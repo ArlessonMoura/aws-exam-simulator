@@ -2,7 +2,7 @@
 
 ## Overview
 
-O AWS Certification Simulator aceita arquivos JSON para carregar pacotes de questões personalizados. Este documento descreve o formato JSON suportado, validação e exemplos.
+O JSON é o formato de pacote usado pela conta administradora master para inserir questões no Supabase e pelo importador local `npm run import:questions`. A interface do estudante não aceita mais upload de JSON. Este documento descreve o formato suportado, validação e exemplos.
 
 ## Estrutura do pacote JSON
 
@@ -42,7 +42,7 @@ Este é um exemplo de pacote aceito pelo aplicativo. Ele é um documento JSON de
 ### Nível da Questão
 
 - `id`: Identificador único da questão (número ou string)
-- `dominio` (opcional): slug em letras minúsculas, como `development`, `security`, `deployment` ou `troubleshooting`. No upload direto pelo app, é usado para agrupar o desempenho por domínio e não é validado contra o Supabase. Ao importar questões para o banco com o script de importação, o domínio precisa existir para a certificação; nesse fluxo, a pasta também pode definir o domínio.
+- `dominio`: slug em letras minúsculas que precisa existir na certificação selecionada, como `development`, `security`, `deployment` ou `troubleshooting`. O painel master exige esse campo em cada questão e valida os slugs contra os domínios do Supabase. No importador local, o domínio pode ser informado no arquivo ou herdado da pasta do pacote.
 - `enunciado`: Texto da questão (string)
 - `tipo`: Tipo de questão - `"unica"` ou `"multipla"` (string)
 - `alternativas`: Array de alternativas (array de objetos)
@@ -63,6 +63,7 @@ Questões onde apenas uma alternativa está correta. O usuário deve selecionar 
 ```json
 {
   "id": 1,
+  "dominio": "development",
   "enunciado": "Qual serviço AWS é usado para armazenamento de objetos?",
   "tipo": "unica",
   "alternativas": [
@@ -111,6 +112,7 @@ Questões onde múltiplas alternativas podem estar corretas. O usuário deve sel
 ```json
 {
   "id": 2,
+  "dominio": "ai-services",
   "enunciado": "Quais serviços AWS são serverless? (Selecione todas as corretas)",
   "tipo": "multipla",
   "alternativas": [
@@ -185,6 +187,7 @@ Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mai
   "questoes": [
     {
       "id": 1,
+      "dominio": "cloud-concepts",
       "enunciado": "Qual modelo de responsabilidade compartilhada descreve a responsabilidade da AWS pela segurança 'do' cloud?",
       "tipo": "unica",
       "alternativas": [
@@ -212,6 +215,7 @@ Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mai
     },
     {
       "id": 2,
+      "dominio": "technology",
       "enunciado": "Quais dos seguintes são serviços de computação da AWS? (Selecione duas)",
       "tipo": "multipla",
       "alternativas": [
@@ -244,7 +248,7 @@ Os IDs das alternativas devem ser strings únicas dentro da questão. Os IDs mai
 
 ## Validação
 
-O aplicativo realiza validação robusta do JSON:
+O painel administrativo valida o JSON antes do envio:
 
 ### Validações Realizadas
 
@@ -291,6 +295,7 @@ Adicione questões seguindo o formato:
 "questoes": [
   {
     "id": 1,
+    "dominio": "development",
     "enunciado": "Sua pergunta aqui",
     "tipo": "unica",
     "alternativas": [
@@ -307,16 +312,13 @@ Adicione questões seguindo o formato:
 
 ### Passo 3: Valide
 
-Use um validador de JSON para garantir que o arquivo é válido:
+Use um validador de JSON para verificar a sintaxe do arquivo:
 - [JSONLint](https://jsonlint.com/)
 - [JSON Validator](https://jsonvalidator.net/)
 
-### Passo 4: Teste
+### Passo 4: Valide e importe
 
-Carregue o arquivo no simulador e verifique se:
-- As questões aparecem corretamente
-- A validação passa
-- As respostas são reconhecidas
+No painel administrativo master, selecione a certificação, escolha o arquivo e clique em **Validar e mostrar prévia**. Confirme a quantidade e os avisos antes de clicar em **Enviar para o banco**. O arquivo pode conter até 250 questões e ter no máximo 1 MB. A mesma conta também pode usar o botão **Copiar prompt + modelo** para obter a estrutura junto com instruções para gerar questões autorais com uma IA.
 
 ## Melhores Práticas
 
@@ -329,10 +331,10 @@ Carregue o arquivo no simulador e verifique se:
 
 ## Limitações
 
-- Não há campos obrigatórios para `certificacao` ou `dominio` no JSON
-- O pacote JSON é tratado como uma unidade independente
-- O sistema não tenta inferir certificação ou domínio automaticamente
-- Para uso de certificação/domínio, utilize o fluxo via Supabase
+- A certificação é escolhida no painel master, não no JSON
+- Cada questão importada pelo painel precisa conter um `dominio` válido para a certificação escolhida
+- O sistema não infere certificação ou domínio no painel
+- Reimportar o mesmo arquivo com o mesmo nome atualiza as questões existentes pela chave de origem
 
 ## Suporte
 

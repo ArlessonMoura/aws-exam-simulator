@@ -45,7 +45,7 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary site-nav">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/" aria-label="AWS Simulator — página inicial">
           <span class="brand-mark"><i class="bi bi-cloud-fill"></i></span>
           <span class="fw-bold">AWS Simulator</span>
         </a>
@@ -76,6 +76,11 @@
                   <span><i class="bi bi-stopwatch-fill"></i> Simulados cronometrados</span>
                   <span><i class="bi bi-bar-chart-fill"></i> Progresso claro</span>
                 </div>
+                <div class="d-grid d-sm-flex mt-4">
+                  <button class="btn btn-neon btn-lg" id="btn-supabase" type="button">
+                    Explorar certificações <i class="bi bi-arrow-up-right ms-2"></i>
+                  </button>
+                </div>
               </div>
               <div class="hero-visual col-12 col-md-5" aria-hidden="true">
                 <div class="hero-orbit hero-orbit-outer mw-100"></div>
@@ -93,102 +98,6 @@
             </div>
           </div>
 
-          <div class="home-actions-heading d-flex flex-column flex-sm-row align-items-start align-items-sm-end justify-content-between">
-            <div>
-              <p class="section-eyebrow mb-1">ESCOLHA SEU PRÓXIMO PASSO</p>
-              <h2 class="h4 mb-0">Como quer estudar hoje?</h2>
-            </div>
-            <span class="home-shortcut"><i class="bi bi-arrow-down-right"></i> 2 formas de começar</span>
-          </div>
-          <div class="home-actions row g-3">
-            <div class="col-12 col-md-6">
-              <article class="home-action-card home-action-upload">
-                <div class="action-icon"><i class="bi bi-file-earmark-code-fill"></i></div>
-                <div class="action-copy">
-                  <span class="action-label">SEU MATERIAL</span>
-                  <h3>Estude com seu JSON</h3>
-                  <p>Carregue seu próprio pacote de questões e pratique no seu ritmo.</p>
-                </div>
-                <button class="btn btn-primary action-button" id="btn-upload-json">
-                  Carregar questões <i class="bi bi-arrow-up-right"></i>
-                </button>
-              </article>
-            </div>
-            <div class="col-12 col-md-6">
-              <article class="home-action-card home-action-bank">
-                <div class="action-icon"><i class="bi bi-database-fill-check"></i></div>
-                <div class="action-copy">
-                  <span class="action-label">BANCO AWS</span>
-                  <h3>Entre no modo desafio</h3>
-                  <p>Escolha uma certificação, filtre por domínio e comece a responder.</p>
-                </div>
-                <button class="btn btn-neon action-button" id="btn-supabase">
-                  Explorar certificações <i class="bi bi-arrow-up-right"></i>
-                </button>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <!-- JSON Upload Section (Hidden by default) -->
-        <section id="json-upload-section" class="mb-5 d-none">
-          <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
-              <button class="btn btn-outline-secondary mb-3" id="btn-back-home">
-                <i class="bi bi-arrow-left me-2"></i>Voltar
-              </button>
-              
-              <div class="card border-0 clay-card">
-                <div class="card-body p-4">
-                  <h2 class="card-title h3 mb-4">Upload de JSON</h2>
-                  
-                  <!-- JSON Format Info -->
-                  <div class="alert alert-info border-0 bg-opacity-10" role="alert">
-                    <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Formato JSON</h5>
-                    <p class="mb-3">O arquivo JSON deve seguir o seguinte formato:</p>
-                    <pre class="bg-dark p-3 rounded overflow-auto"><code>{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "nomeSimulado": "AWS Certified AI Practitioner (AIF-C01)",
-  "descricao": "Descrição do simulado.",
-  "tags": ["AWS", "AI Practitioner", "AIF-C01"],
-  "questoes": [
-    {
-      "id": 1,
-      "enunciado": "Texto da questão.",
-      "tipo": "unica",
-      "alternativas": [
-        {"id": "a", "texto": "Alternativa A"},
-        {"id": "b", "texto": "Alternativa B"},
-        {"id": "c", "texto": "Alternativa C"},
-        {"id": "d", "texto": "Alternativa D"}
-      ],
-      "respostasCorretas": ["b"],
-      "explicacao": "Explicação da resposta."
-    }
-  ]
-}</code></pre>
-                    <button class="btn btn-sm btn-outline-info" id="btn-copy-json-model">
-                      <i class="bi bi-clipboard me-1"></i>Copiar Modelo
-                    </button>
-                  </div>
-
-                  <!-- Upload Area -->
-                  <div class="mb-4">
-                    <label for="json-file-input" class="form-label">Selecione o arquivo JSON</label>
-                    <input type="file" class="form-control" id="json-file-input" accept=".json">
-                    <div class="form-text">Apenas arquivos .json são aceitos</div>
-                  </div>
-
-                  <button class="btn btn-primary btn-lg" id="btn-validate-json" disabled>
-                    <i class="bi bi-check-circle me-2"></i>Validar e Carregar
-                  </button>
-
-                  <!-- Validation Results -->
-                  <div id="validation-results" class="mt-4 d-none"></div>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <!-- Supabase Question Bank -->
@@ -410,6 +319,41 @@
             </button>
           </div>
           <div id="admin-users-status" class="alert d-none" role="status" aria-live="polite"></div>
+          <section class="admin-question-import-panel" aria-labelledby="admin-question-import-title">
+            <div class="admin-question-import-heading">
+              <div>
+                <p class="section-eyebrow mb-1">BANCO DE QUESTÕES</p>
+                <h3 id="admin-question-import-title">Importar pacote JSON</h3>
+                <p class="mb-0">Escolha a certificação e valide o arquivo antes de enviar. Cada questão precisa indicar um domínio cadastrado nessa certificação.</p>
+              </div>
+              <button class="btn btn-outline-info" id="admin-question-copy-prompt" type="button" disabled>
+                <i class="bi bi-clipboard me-2"></i>Copiar prompt + modelo
+              </button>
+            </div>
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-5">
+                <label class="form-label" for="admin-question-certification">Certificação</label>
+                <select class="form-select" id="admin-question-certification">
+                  <option value="">Carregando certificações...</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-7">
+                <label class="form-label" for="admin-question-file">Pacote de questões (.json)</label>
+                <input class="form-control" id="admin-question-file" type="file" accept=".json,application/json" disabled>
+                <div class="form-text">Até 1 MB e 250 questões por importação.</div>
+              </div>
+              <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                <button class="btn btn-quiet" id="admin-question-validate" type="button" disabled>
+                  <i class="bi bi-check2-circle me-2"></i>Validar e mostrar prévia
+                </button>
+                <button class="btn btn-neon" id="admin-question-import" type="button" disabled>
+                  <i class="bi bi-cloud-arrow-up me-2"></i>Enviar para o banco
+                </button>
+              </div>
+            </div>
+            <div id="admin-question-import-status" class="alert d-none mt-3" role="status" aria-live="polite"></div>
+            <div id="admin-question-import-preview" class="admin-question-import-preview d-none mt-3" aria-live="polite"></div>
+          </section>
           <div id="admin-users-summary" class="admin-metrics-grid row g-3"></div>
           <div class="admin-users-table-panel">
             <div id="admin-users-table"></div>

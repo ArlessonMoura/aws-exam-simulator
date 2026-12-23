@@ -4,11 +4,10 @@ Plataforma de estudos para certificações AWS com simulados interativos.
 
 ## Visão Geral
 
-O AWS Certification Simulator é uma aplicação web para estudar para certificações AWS. Há dois fluxos de questões: carregar um pacote JSON ou conectar um projeto Supabase configurado para selecionar certificações/domínios e iniciar treino ou simulado.
+O AWS Certification Simulator é uma aplicação web para estudar para certificações AWS. Estudantes escolhem certificações e domínios do banco Supabase para iniciar treino ou simulado; somente a conta administradora master importa pacotes JSON para povoar esse banco.
 
 ## Funcionalidades disponíveis
 
-- Upload e validação de pacotes JSON
 - Modo treino com correção imediata e explicação
 - Modo simulado com cronômetro, painel de navegação por questão, marcação para revisão e entrega
 - Resultado com acertos, erros, questões pendentes e percentual
@@ -16,8 +15,8 @@ O AWS Certification Simulator é uma aplicação web para estudar para certifica
 - Interface responsiva com tema neon e animações, respeitando movimento reduzido
 - Banco Supabase: seleção de certificação/domínio, treino e simulados (após configurar o projeto e cadastrar questões)
 - Login Google, persistência de resultados e respostas dos simulados Supabase, com dashboard de desempenho
-- Administração master para listar perfis, métricas de atividade/desempenho e exclusão permanente de contas
-- Importação em lote dos pacotes JSON pelo comando local `npm run import:questions`
+- Administração master para gerenciar perfis, importar pacotes JSON, copiar um prompt de criação de questões e consultar métricas de atividade/desempenho
+- Importação em lote dos pacotes JSON pelo painel master ou pelo comando local `npm run import:questions`
 
 ## Stack Tecnológica
 
@@ -88,9 +87,9 @@ Os detalhes de migrations, importação, segurança e verificação estão em [d
 
 ### 4. Habilitar a administração master
 
-A conta `arlessonmss@gmail.com` recebe acesso à lista de perfis e métricas administrativas. A listagem e a exclusão são verificadas em uma Supabase Edge Function; não exponha a chave `service_role` no `.env` do frontend nem no Netlify.
+A conta `arlessonmss@gmail.com` recebe acesso ao painel master para gerenciar perfis, importar pacotes JSON por certificação e copiar um prompt de criação de questões com o modelo JSON. A importação e a administração são verificadas pela Supabase Edge Function; não exponha a chave `service_role` no `.env` do frontend nem no Netlify.
 
-Para o projeto Supabase já existente, aplique a migration incremental local `supabase/migrations-local/20261223000006_admin_user_profiles.sql` pelo SQL Editor. Depois, publique a Edge Function `admin-users` no projeto Supabase:
+Para o projeto Supabase existente deste repositório, a rotina de importação está registrada na camada local `supabase/migrations-local/20261223000007_admin_question_import.sql` (ignorada pelo Git) e já foi aplicada ao projeto ativo. A migration de perfis `supabase/migrations-local/20261223000006_admin_user_profiles.sql` também é local; aplique-a apenas se a função de listagem de perfis ainda não estiver instalada. Em uma instalação nova, use o instalador consolidado acima, que já contém ambas as funções. Depois, publique a Edge Function `admin-users` no projeto Supabase:
 
 ```bash
 supabase functions deploy admin-users
@@ -118,7 +117,7 @@ Depois do primeiro deploy, adicione o domínio Netlify às origens autorizadas n
 
 ### 7. Importar questões (opcional)
 
-O instalador SQL cria as tabelas e certificações, não inclui pacotes de questões. Coloque os JSONs em `local-questions/<CERTIFICACAO>/<DOMINIO>/`. Crie `.env.import` a partir do modelo e preencha URL e chave privilegiada do Supabase apenas para o processo local:
+O instalador SQL cria as tabelas e certificações, não inclui pacotes de questões. Questões podem ser adicionadas pelo painel master ou pelo importador local. Para o CLI, coloque os JSONs em `local-questions/<CERTIFICACAO>/<DOMINIO>/`. Crie `.env.import` a partir do modelo e preencha URL e chave privilegiada do Supabase apenas para o processo local:
 
 ```bash
 cp .env.import.example .env.import
@@ -131,11 +130,11 @@ npm run import:questions
 npm run import:questions -- --apply
 ```
 
-O primeiro comando só valida e mostra a prévia; `--apply` grava no banco. `local-questions/` e `.env.import` são locais e ignorados pelo Git. O arquivo `.env.import.example` contém apenas placeholders e pode ser versionado. Apague `.env.import` depois de importar. Veja [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) para instruções detalhadas.
+O primeiro comando só valida e mostra a prévia; `--apply` grava no banco. A importação administrativa exige selecionar a certificação, informar `dominio` válido em cada questão e confirmar a prévia. `local-questions/` e `.env.import` são locais e ignorados pelo Git. O arquivo `.env.import.example` contém apenas placeholders e pode ser versionado. Apague `.env.import` depois de importar. Veja [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) para instruções detalhadas.
 
 ## Formato JSON
 
-O aplicativo aceita arquivos JSON com o seguinte formato:
+Os fluxos de importação master/CLI aceitam pacotes JSON com o seguinte formato:
 
 ```json
 {
@@ -251,7 +250,7 @@ O projeto segue uma arquitetura modular com separação clara de responsabilidad
 
 🚧 **Em Desenvolvimento**
 
-Os fluxos JSON e Supabase estão implementados. A gravação das tentativas e o dashboard exigem autenticação Google e configuração real do Supabase; ainda precisam de validação ponta a ponta no projeto configurado. Consulte [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+O fluxo do estudante usa questões Supabase; o JSON é importado pelo painel master ou pelo CLI. A gravação das tentativas e o dashboard exigem autenticação Google e configuração real do Supabase; ainda precisam de validação ponta a ponta no projeto configurado. Consulte [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Licença
 

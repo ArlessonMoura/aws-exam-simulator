@@ -1,63 +1,19 @@
-import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { validateJson } from '../src/js/utils/jsonValidator.js';
+import {
+  getQuestionDomainSlug,
+  makeSourceKeyCandidates,
+  mapQuestionForImport
+} from '../supabase/functions/_shared/questionImport.js';
 
 const BATCH_SIZE = 250;
-const ALLOWED_OPTION_LETTERS = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMPORT_ROOT = path.join(PROJECT_ROOT, 'local-questions');
 
-export function mapQuestionForImport(question, { certificationId, domainId, sourceKey }) {
-  const optionLetters = question.alternativas.map(option => {
-    const letter = option.id.trim().toUpperCase();
-    if (!ALLOWED_OPTION_LETTERS.has(letter)) {
-      throw new Error(`ID de alternativa "${option.id}" não é válido para o banco. Use A-H.`);
-    }
-    return letter;
-  });
-
-  if (new Set(optionLetters).size !== optionLetters.length) {
-    throw new Error('A questão tem IDs de alternativas duplicados após normalização para A-H.');
-  }
-
-  const correctLetters = question.respostasCorretas.map(answer => answer.trim().toUpperCase());
-  if (new Set(correctLetters).size !== correctLetters.length) {
-    throw new Error('A questão contém respostas corretas duplicadas.');
-  }
-  if (correctLetters.some(answer => !optionLetters.includes(answer))) {
-    throw new Error('A questão referencia uma resposta correta que não existe nas alternativas A-H.');
-  }
-  if (question.tipo === 'unica' && correctLetters.length !== 1) {
-    throw new Error('Questões do tipo "unica" precisam ter exatamente uma resposta correta.');
-  }
-
-  const difficulty = question.difficulty || 'medium';
-  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
-    throw new Error(`Dificuldade inválida "${difficulty}". Use easy, medium ou hard.`);
-  }
-
-  return {
-    question: {
-      source_key: sourceKey,
-      certification_id: certificationId,
-      domain_id: domainId,
-      question_text: question.enunciado,
-      explanation: question.explicacao || '',
-      question_type: question.tipo === 'multipla' ? 'multiple' : 'single',
-      difficulty,
-      is_active: true
-    },
-    options: question.alternativas.map((option, index) => ({
-      option_letter: optionLetters[index],
-      option_text: option.texto,
-      is_correct: question.tipo === 'unica' && correctLetters.includes(optionLetters[index])
-    })),
-    correctLetters
-  };
-}
+export { getQuestionDomainSlug, mapQuestionForImport };
 
 function parseArgs(argv) {
   const options = { apply: false };
@@ -88,15 +44,6 @@ export function getImportScope(relativeFilePath) {
   };
 }
 
-export function getQuestionDomainSlug(question, packageDomainSlug = null) {
-  if (packageDomainSlug && question.dominio && question.dominio !== packageDomainSlug) {
-    throw new Error(
-      `dominio "${question.dominio}" não corresponde à pasta "${packageDomainSlug}".`
-    );
-  }
-  return question.dominio || packageDomainSlug;
-}
-
 async function findJsonFiles() {
   const files = [];
   await stat(IMPORT_ROOT);
@@ -119,11 +66,6 @@ async function findJsonFiles() {
 
   await visit(IMPORT_ROOT);
   return files;
-}
-
-function makeSourceKey(filePath, questionId, certificationCode) {
-  const identity = `${certificationCode}:${filePath}:${String(questionId)}`;
-  return `json-v1:${createHash('sha256').update(identity).digest('hex')}`;
 }
 
 async function readAndValidatePackages(files) {
@@ -156,7 +98,8 @@ async function readAndValidatePackages(files) {
     }
 
     const relativePath = path.relative(IMPORT_ROOT, filePath).split(path.sep).join('/');
-    const questions = content.questoes.map(question => {
+    const questions = [];
+    for (const question of content.questoes) {
       let questionDomainSlug;
       try {
         questionDomainSlug = getQuestionDomainSlug(question, domainSlug);
@@ -164,21 +107,31 @@ async function readAndValidatePackages(files) {
         throw new Error(`${filePath}, questão ${question.id}: ${error.message}`);
       }
 
-      const sourceKey = makeSourceKey(relativePath, question.id, certificationCode);
+      const sourceKeyCandidates = await makeSourceKeyCandidates(
+        certificationCode,
+        relativePath,
+        path.basename(relativePath),
+        question.id,
+        questionDomainSlug
+      );
+      const sourceKey = sourceKeyCandidates[0];
       try {
-        return {
+        questions.push({
           sourceKey,
+          sourceKeyCandidates,
+          sourceFileName: path.basename(relativePath),
+          sourceQuestionId: question.id,
           domainSlug: questionDomainSlug,
           ...mapQuestionForImport(question, {
             certificationId: null,
             domainId: null,
             sourceKey
           })
-        };
+        });
       } catch (error) {
         throw new Error(`${filePath}, questão ${question.id}: ${error.message}`);
       }
-    });
+    }
 
     packages.push({ filePath, certificationCode, domainSlug, questions });
   }
@@ -262,48 +215,37 @@ async function importPackages(client, group) {
       }
     }))
   );
-  const idBySourceKey = new Map();
-
-  for (const batch of chunk(preparedQuestions)) {
+  const candidateKeys = [...new Set(preparedQuestions.flatMap(item => item.sourceKeyCandidates))];
+  const existingSourceKeys = new Set();
+  for (const keyBatch of chunk(candidateKeys, 75)) {
     const { data, error } = await client
       .from('questions')
-      .upsert(batch.map(item => item.question), { onConflict: 'source_key' })
-      .select('id, source_key');
-    if (error) throw new Error(`Falha ao gravar questões: ${error.message}`);
-    for (const row of data) idBySourceKey.set(row.source_key, row.id);
+      .select('source_key')
+      .in('source_key', keyBatch);
+    if (error) throw new Error(`Falha ao conferir chaves de origem existentes: ${error.message}`);
+    for (const row of data || []) existingSourceKeys.add(row.source_key);
   }
-  if (idBySourceKey.size !== preparedQuestions.length) {
-    throw new Error('O Supabase não retornou o ID de todas as questões atualizadas.');
-  }
-
-  const questionIds = [...idBySourceKey.values()];
-  for (const idBatch of chunk(questionIds)) {
-    for (const table of ['question_options', 'question_alternatives']) {
-      const { error } = await client.from(table).delete().in('question_id', idBatch);
-      if (error) throw new Error(`Falha ao atualizar ${table}: ${error.message}`);
-    }
-  }
-
-  const optionRows = [];
-  const alternativeRows = [];
   for (const item of preparedQuestions) {
-    const questionId = idBySourceKey.get(item.sourceKey);
-    optionRows.push(...item.options.map(option => ({ ...option, question_id: questionId })));
-    if (item.question.question_type === 'multiple') {
-      alternativeRows.push({
-        question_id: questionId,
-        correct_options: item.correctLetters
-      });
+    const matches = [...new Set(item.sourceKeyCandidates.filter(key => existingSourceKeys.has(key)))];
+    if (matches.length > 1) {
+      throw new Error(
+        `A questão ${item.sourceQuestionId} do arquivo ${item.sourceFileName} corresponde a mais de uma chave de origem. Resolva a duplicidade antes de reimportar.`
+      );
+    }
+    if (matches.length === 1) {
+      item.sourceKey = matches[0];
+      item.question.source_key = matches[0];
     }
   }
 
-  for (const batch of chunk(optionRows)) {
-    const { error } = await client.from('question_options').insert(batch);
-    if (error) throw new Error(`Falha ao gravar alternativas: ${error.message}`);
-  }
-  for (const batch of chunk(alternativeRows)) {
-    const { error } = await client.from('question_alternatives').insert(batch);
-    if (error) throw new Error(`Falha ao gravar gabaritos de múltipla escolha: ${error.message}`);
+  for (const batch of chunk(preparedQuestions)) {
+    const { data, error } = await client.rpc('admin_import_question_batch', {
+      p_rows: batch
+    });
+    if (error) throw new Error(`Falha ao importar lote de questões: ${error.message}`);
+    if (data !== batch.length) {
+      throw new Error('O Supabase confirmou uma quantidade inesperada de questões importadas.');
+    }
   }
 
   return {

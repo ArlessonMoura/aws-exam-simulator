@@ -437,6 +437,159 @@ GRANT SELECT ON TABLE certifications, domains TO service_role;
 GRANT SELECT, INSERT, UPDATE ON TABLE questions TO service_role;
 GRANT SELECT, INSERT, DELETE ON TABLE question_options, question_alternatives TO service_role;
 
+-- A single transaction replaces a question and its options/gabarito atomically.
+CREATE OR REPLACE FUNCTION public.admin_import_question_batch(p_rows JSONB)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_row JSONB;
+  v_question JSONB;
+  v_question_id UUID;
+  v_certification_id UUID;
+  v_domain_id UUID;
+  v_question_type TEXT;
+  v_correct_options VARCHAR(10)[];
+  v_imported_count INTEGER := 0;
+BEGIN
+  IF jsonb_typeof(p_rows) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'O lote deve ser um array JSON.';
+  END IF;
+  IF jsonb_array_length(p_rows) < 1 OR jsonb_array_length(p_rows) > 250 THEN
+    RAISE EXCEPTION 'O lote deve conter entre 1 e 250 questões.';
+  END IF;
+
+  FOR v_row IN SELECT batch_row.value FROM jsonb_array_elements(p_rows) AS batch_row(value)
+  LOOP
+    v_question := v_row->'question';
+    IF jsonb_typeof(v_question) <> 'object'
+       OR COALESCE(NULLIF(trim(v_question->>'source_key'), ''), '') = ''
+       OR COALESCE(NULLIF(trim(v_question->>'question_text'), ''), '') = '' THEN
+      RAISE EXCEPTION 'Questão sem chave de origem, texto ou estrutura válida.';
+    END IF;
+
+    v_certification_id := (v_question->>'certification_id')::UUID;
+    v_domain_id := NULLIF(v_question->>'domain_id', '')::UUID;
+    v_question_type := v_question->>'question_type';
+
+    IF NOT EXISTS (SELECT 1 FROM certifications WHERE id = v_certification_id) THEN
+      RAISE EXCEPTION 'Certificação não encontrada.';
+    END IF;
+    IF v_domain_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1
+      FROM domains
+      WHERE id = v_domain_id
+        AND certification_id = v_certification_id
+    ) THEN
+      RAISE EXCEPTION 'Domínio não pertence à certificação informada.';
+    END IF;
+    IF v_question_type IS NULL OR v_question_type NOT IN ('single', 'multiple') THEN
+      RAISE EXCEPTION 'Tipo de questão inválido.';
+    END IF;
+    IF jsonb_typeof(v_row->'options') IS DISTINCT FROM 'array' THEN
+      RAISE EXCEPTION 'Alternativas devem ser um array JSON.';
+    END IF;
+    IF jsonb_array_length(v_row->'options') < 2
+       OR jsonb_array_length(v_row->'options') > 8 THEN
+      RAISE EXCEPTION 'Tipo de questão ou alternativas inválidas.';
+    END IF;
+    IF v_question_type = 'single' THEN
+      IF (
+        SELECT count(*)
+        FROM jsonb_array_elements(v_row->'options') AS option_row(value)
+        WHERE COALESCE((option_row.value->>'is_correct')::BOOLEAN, false)
+      ) <> 1 THEN
+        RAISE EXCEPTION 'Questões de resposta única devem ter exatamente uma alternativa correta.';
+      END IF;
+    END IF;
+    IF v_question_type = 'multiple' THEN
+      IF jsonb_typeof(v_row->'correctLetters') IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION 'Gabarito de múltipla escolha deve ser um array JSON.';
+      END IF;
+      IF jsonb_array_length(v_row->'correctLetters') < 2 THEN
+        RAISE EXCEPTION 'Gabarito de múltipla escolha inválido.';
+      END IF;
+      IF EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements_text(v_row->'correctLetters') AS correct_letter(value)
+        WHERE NOT EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(v_row->'options') AS option_row(value)
+          WHERE upper(option_row.value->>'option_letter') = upper(correct_letter.value)
+        )
+      ) THEN
+        RAISE EXCEPTION 'Gabarito de múltipla escolha inválido.';
+      END IF;
+    END IF;
+
+    INSERT INTO questions (
+      source_key,
+      certification_id,
+      domain_id,
+      question_text,
+      explanation,
+      question_type,
+      difficulty,
+      is_active
+    )
+    VALUES (
+      v_question->>'source_key',
+      v_certification_id,
+      v_domain_id,
+      v_question->>'question_text',
+      COALESCE(v_question->>'explanation', ''),
+      v_question_type,
+      NULLIF(v_question->>'difficulty', ''),
+      COALESCE((v_question->>'is_active')::BOOLEAN, true)
+    )
+    ON CONFLICT (source_key) DO UPDATE SET
+      certification_id = EXCLUDED.certification_id,
+      domain_id = EXCLUDED.domain_id,
+      question_text = EXCLUDED.question_text,
+      explanation = EXCLUDED.explanation,
+      question_type = EXCLUDED.question_type,
+      difficulty = EXCLUDED.difficulty,
+      is_active = EXCLUDED.is_active,
+      updated_at = NOW()
+    RETURNING id INTO v_question_id;
+
+    DELETE FROM question_options WHERE question_id = v_question_id;
+    INSERT INTO question_options (
+      question_id,
+      option_letter,
+      option_text,
+      is_correct
+    )
+    SELECT
+      v_question_id,
+      option_row.value->>'option_letter',
+      option_row.value->>'option_text',
+      COALESCE((option_row.value->>'is_correct')::BOOLEAN, false)
+    FROM jsonb_array_elements(v_row->'options') AS option_row(value);
+
+    DELETE FROM question_alternatives WHERE question_id = v_question_id;
+    IF v_question_type = 'multiple' THEN
+      SELECT array_agg(correct_option.value::VARCHAR(10))
+      INTO v_correct_options
+      FROM jsonb_array_elements_text(v_row->'correctLetters') AS correct_option(value);
+      INSERT INTO question_alternatives (question_id, correct_options)
+      VALUES (v_question_id, v_correct_options);
+    END IF;
+
+    v_imported_count := v_imported_count + 1;
+  END LOOP;
+
+  RETURN v_imported_count;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_import_question_batch(JSONB)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_import_question_batch(JSONB)
+  TO service_role;
+
 -- Consolidated source layer: 20240101000005_add_domain_performance_to_exam_attempts.sql
 
 ALTER TABLE exam_attempts

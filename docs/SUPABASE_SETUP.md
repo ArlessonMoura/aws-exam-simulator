@@ -7,7 +7,7 @@ Este documento descreve o schema do banco de dados Supabase para o AWS Certifica
 ## Instalação nova: criar o banco
 
 1. No [Supabase Dashboard](https://supabase.com/dashboard), crie um projeto e aguarde até ficar **Active**.
-2. Abra **SQL Editor → New query** e execute o conteúdo completo de [`../supabase/migrations/20261223000000_aws_exam_simulator_setup.sql`](../supabase/migrations/20261223000000_aws_exam_simulator_setup.sql). O arquivo único cria tabelas, políticas RLS, índices, certificações/domínios, chave de origem das questões, permissões para importação e campo de desempenho por domínio.
+2. Abra **SQL Editor → New query** e execute o conteúdo completo de [`../supabase/migrations/20261223000000_aws_exam_simulator_setup.sql`](../supabase/migrations/20261223000000_aws_exam_simulator_setup.sql). O arquivo único cria tabelas, políticas RLS, índices, certificações/domínios, chave de origem, importação transacional de questões, permissões e campo de desempenho por domínio.
 3. O script destina-se a uma instalação nova. Em um banco já em uso, não o execute como se fosse uma atualização e não apague tabelas. As camadas de migração do ambiente original ficam localmente em `supabase/migrations-local/` e são ignoradas pelo Git.
 
 O schema cadastra metadados para certificações, mas **não inclui questões de prova**. Importe seus próprios pacotes JSON seguindo **Importar vários arquivos JSON** abaixo.
@@ -70,25 +70,27 @@ Não é necessário login para ler certificações, domínios e questões ou est
 
 ## Administração master
 
-A conta `arlessonmss@gmail.com` pode abrir **Conta → Administração**. A tela lista perfis cadastrados e métricas de uso e desempenho. A autorização é validada pela Edge Function em cada requisição; esconder o botão no frontend não é considerado controle de acesso.
+A conta `arlessonmss@gmail.com` pode abrir **Conta → Administração**. Além de listar perfis cadastrados e métricas de uso/desempenho, o painel importa pacotes JSON para uma certificação selecionada e oferece um botão para copiar o prompt de criação de questões com o modelo JSON. A autorização da importação é validada pela Edge Function em cada requisição; esconder o botão no frontend não é considerado controle de acesso. O painel exige `dominio` válido em cada questão e mostra uma prévia antes de gravar. Os limites são 1 MB e 250 questões por pacote.
 
 Para um banco Supabase já existente:
 
-1. No SQL Editor, execute `supabase/migrations-local/20261223000006_admin_user_profiles.sql`. É uma migration incremental; **não** execute o instalador consolidado sobre o banco existente.
-2. Vincule a Supabase CLI ao projeto, se ainda não estiver vinculada:
+1. No SQL Editor, execute `supabase/migrations-local/20261223000006_admin_user_profiles.sql` se a função de listagem de perfis ainda não estiver instalada.
+2. Confirme que as camadas anteriores de chave `source_key` e grants de escrita/leitura para `service_role` já foram aplicadas (`20240101000002_add_question_source_key.sql` e `20240101000004_grant_service_role_question_import.sql`). Se estiverem faltando, aplique-as antes da nova função.
+3. Execute o conteúdo de `supabase/migrations-local/20261223000007_admin_question_import.sql` (camada local, ignorada pelo Git), caso essa rotina ainda não esteja instalada. Ela cria a importação transacional e permite executá-la somente como `service_role`. Essa camada é mantida neste ambiente para o banco existente; para novas instalações, o instalador consolidado versionado já contém a função. **Não** execute o instalador consolidado sobre o banco existente.
+4. Vincule a Supabase CLI ao projeto, se ainda não estiver vinculada:
 
    ```bash
    supabase login
    supabase link --project-ref <project-ref>
    ```
 
-3. No terminal do repositório, publique a Edge Function:
+5. No terminal do repositório, publique a Edge Function:
 
    ```bash
    supabase functions deploy admin-users
    ```
 
-Em uma instalação nova, `supabase/migrations/20261223000000_aws_exam_simulator_setup.sql` já cria a função SQL de agregação. A Edge Function usa `SUPABASE_SERVICE_ROLE_KEY`, variável reservada disponibilizada pelo runtime do Supabase; não é necessário cadastrá-la manualmente. Essa chave nunca deve ser colocada em `VITE_*`, Netlify ou código versionado. A função SQL é executável somente por `service_role`; o serviço valida a sessão Google e o email master antes de consultar ou apagar qualquer conta.
+Em uma instalação nova, `supabase/migrations/20261223000000_aws_exam_simulator_setup.sql` já cria as funções SQL de administração e importação. A Edge Function usa `SUPABASE_SERVICE_ROLE_KEY`, variável reservada disponibilizada pelo runtime do Supabase; não é necessário cadastrá-la manualmente. Essa chave nunca deve ser colocada em `VITE_*`, Netlify ou código versionado. As funções SQL privilegiadas são executáveis somente por `service_role`; o serviço valida a sessão Google e o email master antes de operar.
 
 As métricas incluem data de cadastro e último acesso, simulados e treinos registrados, média e melhor nota, taxa de aprovação (70% ou mais), questões respondidas, certificações praticadas, atividade nos últimos 30 dias, tempo médio e data da última tentativa. O resumo geral inclui usuários ativos, simulados recentes, volume de questões e média geral. Treinos só serão contabilizados se forem persistidos no banco; atualmente a gravação de resultados é feita para simulados.
 
@@ -111,7 +113,7 @@ ORDER BY d.domain_id;
 
 Com os pacotes locais classificados atualmente, espera-se `development: 202`, `security: 231`, `deployment: 199` e `troubleshooting: 173` questões ativas. Se houver outros pacotes DVA-C02 importados anteriormente, os totais podem ser maiores.
 
-O fluxo de upload JSON continua local: resultados desses arquivos não são enviados nem associados à conta.
+O estudante não carrega JSON na interface. A importação fica restrita ao painel master autenticado ou ao importador local CLI. O botão de prompt copia apenas instruções e estrutura; documentos de referência permanecem com o usuário e não são enviados automaticamente pelo aplicativo.
 
 ### Acesso aos dados e gabaritos
 
@@ -132,8 +134,8 @@ local-questions/
         └── pacote.json
 ```
 
-1. A pasta precisa estar no mesmo nível de `package.json`. Os diretórios das certificações já existem. Para pacotes mistos, marque cada questão com o campo opcional `dominio`, conforme [JSON_FORMAT.md](./JSON_FORMAT.md). Alternativamente, um arquivo inteiro pode ficar em uma subpasta cujo nome seja o `domain_id` exato; esse domínio se aplica a todas as questões do arquivo. JSONs são ignorados pelo Git. Os IDs de alternativas devem ser letras A-H.
-2. Em uma instalação nova, o script único já inclui a chave de origem e os grants para o importador. Em um banco antigo, aplique apenas as camadas incrementais ainda necessárias; não execute o instalador de instalação nova como atualização.
+1. A pasta precisa estar no mesmo nível de `package.json`. Os diretórios das certificações já existem. Para pacotes mistos, informe `dominio` em cada questão, conforme [JSON_FORMAT.md](./JSON_FORMAT.md). No importador local, um arquivo inteiro também pode ficar em uma subpasta cujo nome seja o `domain_id` exato; esse domínio se aplica às questões sem `dominio`. JSONs são ignorados pelo Git. Os IDs de alternativas devem ser letras A-H.
+2. Em uma instalação nova, o script único já inclui a chave de origem, os grants e a rotina transacional. Neste repositório, a camada incremental `supabase/migrations-local/20261223000007_admin_question_import.sql` fica local e não é publicada no Git; no banco Supabase ativo deste projeto, ela já foi aplicada. Não execute o instalador de instalação nova como atualização de um banco existente.
 3. Para gravar, o script precisa de uma chave privilegiada **somente no Node local**. Em **Project Settings → API Keys**, obtenha uma chave **Secret** ou o `service_role` legado. Crie `.env.import` na raiz copiando o modelo:
 
    ```bash
@@ -156,7 +158,7 @@ local-questions/
    npm run import:questions -- --apply
    ```
 
-   Reimportar os mesmos arquivos no mesmo caminho atualiza os registros, em vez de duplicá-los. O setup SQL único inclui a coluna e o índice que dão identidade estável aos pacotes importados. Se uma execução falhar durante a gravação, corrija a causa e repita o comando.
+   Reimportar os mesmos arquivos no mesmo caminho atualiza os registros, em vez de duplicá-los. A gravação é atômica por lote de até 250 questões; se um pacote maior falhar depois de alguns lotes, corrija a causa e repita o comando.
 
 6. Ao terminar, apague `.env.import`. Mantenha a URL e chave pública do aplicativo somente em `.env`.
 

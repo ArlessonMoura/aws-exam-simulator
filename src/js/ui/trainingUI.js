@@ -53,7 +53,6 @@ export class TrainingUI {
      */
     showQuizSection() {
         this.elements.homeSection.classList.add('d-none');
-        this.elements.jsonUploadSection.classList.add('d-none');
         this.elements.supabaseSection.classList.add('d-none');
         this.elements.dashboardSection.classList.add('d-none');
         this.elements.adminUsersSection.classList.add('d-none');
@@ -309,7 +308,6 @@ export class TrainingUI {
      */
     showHomeSection() {
         this.elements.homeSection.classList.remove('d-none');
-        this.elements.jsonUploadSection.classList.add('d-none');
         this.elements.supabaseSection.classList.add('d-none');
         this.elements.dashboardSection.classList.add('d-none');
         this.elements.adminUsersSection.classList.add('d-none');

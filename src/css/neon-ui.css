@@ -62,7 +62,7 @@ body {
   animation: hero-sweep 7s ease-in-out infinite;
 }
 .hero-copy { position: relative; z-index: 1; max-width: 630px; }
-.hero-kicker, .section-eyebrow, .action-label {
+.hero-kicker, .section-eyebrow {
   color: var(--electric-cyan);
   font-size: .72rem;
   font-weight: 800;
@@ -83,7 +83,7 @@ body {
 .hero-copy h1 span { color: transparent; background: var(--neon-gradient); background-clip: text; }
 .hero-description { max-width: 550px; color: var(--text-secondary); font-size: 1.08rem; line-height: 1.7; }
 .hero-signals { margin-top: 1.5rem; }
-.hero-signals span, .home-shortcut {
+.hero-signals span {
   padding: .55rem .8rem;
   color: #c9d2e8;
   background: rgba(255, 255, 255, .045);
@@ -116,24 +116,6 @@ body {
 .hero-spark { position: absolute; width: 7px; height: 7px; background: var(--electric-cyan); border-radius: 50%; box-shadow: 0 0 16px 4px rgba(60, 230, 232, .5); }
 .hero-spark-one { top: 20%; left: 14%; }
 .hero-spark-two { right: 17%; bottom: 13%; background: var(--electric-purple); box-shadow: 0 0 16px 4px rgba(195, 107, 255, .5); }
-
-.home-actions-heading { gap: 1rem; margin: 2.5rem 0 1rem; }
-.home-actions-heading h2 { font-weight: 750; letter-spacing: -.03em; }
-.home-shortcut { color: var(--text-secondary); }
-.home-action-card {
-  display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 1rem;
-  padding: 1.4rem; background: linear-gradient(145deg, rgba(22, 29, 49, .96), rgba(14, 19, 34, .96));
-  border: 1px solid var(--clay-border); border-radius: 20px;
-  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
-}
-.home-action-card:hover { transform: translateY(-5px); border-color: rgba(137, 87, 255, .65); box-shadow: 0 15px 40px rgba(0, 0, 0, .25), 0 0 24px rgba(137, 87, 255, .1); }
-.action-icon { display: grid; width: 54px; height: 54px; place-items: center; color: var(--electric-cyan); background: rgba(60, 230, 232, .1); border-radius: 16px; font-size: 1.4rem; }
-.home-action-bank .action-icon { color: #c69aff; background: rgba(137, 87, 255, .16); }
-.action-copy { grid-column: 2; }
-.action-label { color: #9a8cff; font-size: .63rem; }
-.action-copy h3 { margin: .25rem 0 .45rem; font-size: 1.13rem; font-weight: 750; }
-.action-copy p { margin: 0; color: var(--text-secondary); font-size: .88rem; line-height: 1.55; }
-.action-button { grid-column: 1 / -1; justify-self: stretch; margin-top: .25rem; }
 
 .btn-neon { color: #111225; background: linear-gradient(105deg, #a975ff, #65d9ed); border: 0; font-weight: 800; box-shadow: 0 5px 22px rgba(137, 87, 255, .25); }
 .btn-neon:hover, .btn-neon:focus { color: #111225; background: linear-gradient(105deg, #c094ff, #8eeaf3); box-shadow: 0 7px 28px rgba(137, 87, 255, .38); }
@@ -252,6 +234,12 @@ body {
 .admin-users-pagination span { color: var(--text-secondary); font-size: .75rem; text-align: center; }
 .admin-empty-state { margin: 0; padding: 2rem; color: var(--text-secondary); text-align: center; }
 .admin-users-status { margin-bottom: 1rem; }
+.admin-question-import-panel { margin-bottom: 1.2rem; padding: 1.2rem; background: #111728; border: 1px solid var(--clay-border); border-radius: 18px; }
+.admin-question-import-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.admin-question-import-heading > div { flex: 1 1 16rem; min-width: 0; }
+.admin-question-import-heading h3 { margin: 0 0 .45rem; font-size: 1.1rem; font-weight: 750; }
+.admin-question-import-heading p:not(.section-eyebrow) { color: var(--text-secondary); font-size: .85rem; }
+.admin-question-import-preview { overflow-wrap: anywhere; padding: .8rem 1rem; color: var(--text-secondary); background: rgba(255, 255, 255, .035); border-radius: 12px; }
 
 @keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes chip-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -263,5 +251,5 @@ body {
   .home-hero::before, .status-pulse, .hero-visual, .hero-orbit-outer, .orbit-chip {
     animation: none !important;
   }
-  .home-action-card, .certification-card, .alternative-option { transition: none; }
+  .certification-card, .alternative-option { transition: none; }
 }

@@ -13,6 +13,11 @@ async function invokeAdminFunction(body) {
         const details = await error.context.clone().json();
         if (typeof details?.error === 'string') {
           message = details.error;
+          if (Array.isArray(details.details) && details.details.length > 0) {
+            const visibleDetails = details.details.slice(0, 8).join(' · ');
+            const hiddenCount = details.details.length - 8;
+            message += ` ${visibleDetails}${hiddenCount > 0 ? ` · e mais ${hiddenCount} erro(s)` : ''}`;
+          }
         }
       } catch {
         // Keep the Functions client error when the response is not JSON.
@@ -32,4 +37,13 @@ export function getAdminUserProfiles(page, pageSize = 25) {
 
 export function deleteAdminUserProfile(userId) {
   return invokeAdminFunction({ action: 'delete', userId });
+}
+
+export function importAdminQuestionPackage({ certificationId, sourceFile, packageData }) {
+  return invokeAdminFunction({
+    action: 'import-questions',
+    certificationId,
+    sourceFile,
+    package: packageData
+  });
 }

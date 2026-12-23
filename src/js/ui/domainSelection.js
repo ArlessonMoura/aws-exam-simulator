@@ -46,7 +46,7 @@ export class DomainSelection {
     }
 
     const container = document.createElement('div');
-    container.className = 'domain-grid';
+    container.className = 'domain-grid row g-2';
 
     this.domains.forEach(domain => {
       const card = this.createDomainCard(domain);
@@ -67,7 +67,7 @@ export class DomainSelection {
    */
   createDomainCard(domain) {
     const card = document.createElement('div');
-    card.className = 'card domain-card mb-2';
+    card.className = 'card domain-card col-12 col-sm-6';
     card.setAttribute('data-domain-id', domain.id);
 
     card.innerHTML = `
@@ -102,7 +102,7 @@ export class DomainSelection {
    */
   createAllButton() {
     const button = document.createElement('button');
-    button.className = 'btn btn-outline-primary btn-sm mb-3';
+    button.className = 'btn btn-outline-primary btn-sm col-12 text-start';
     button.innerHTML = '<i class="bi bi-check-all me-1"></i>Selecionar todos';
     button.addEventListener('click', () => this.selectAll());
     return button;

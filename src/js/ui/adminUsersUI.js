@@ -24,8 +24,10 @@ function formatDuration(seconds) {
 }
 
 function createMetric(label, value, icon) {
+  const column = document.createElement('div');
+  column.className = 'col-12 col-sm-6 col-xl-3';
   const card = document.createElement('article');
-  card.className = 'admin-metric-card';
+  card.className = 'admin-metric-card h-100';
 
   const iconElement = document.createElement('span');
   iconElement.className = 'admin-metric-icon';
@@ -38,7 +40,8 @@ function createMetric(label, value, icon) {
   labelElement.textContent = label;
   copy.append(valueElement, labelElement);
   card.append(iconElement, copy);
-  return card;
+  column.appendChild(card);
+  return column;
 }
 
 export class AdminUsersUI {

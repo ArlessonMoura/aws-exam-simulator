@@ -374,15 +374,3 @@ button:disabled,
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-  .display-4 {
-    font-size: 2rem;
-  }
-  
-  .clay-button {
-    padding: 10px 20px;
-    font-size: 0.9rem;
-  }
-}

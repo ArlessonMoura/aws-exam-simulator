@@ -54,7 +54,7 @@ export class CertificationSelection {
     }
 
     const container = document.createElement('div');
-    container.className = 'certification-grid';
+    container.className = 'certification-grid row g-3';
 
     this.certifications.forEach(cert => {
       const card = this.createCertificationCard(cert);
@@ -71,7 +71,7 @@ export class CertificationSelection {
    */
   createCertificationCard(cert) {
     const card = document.createElement('div');
-    card.className = 'card certification-card mb-3';
+    card.className = 'card certification-card col-12 col-md-6 col-xl-4';
     card.setAttribute('data-cert-id', cert.id);
 
     const timeMinutes = Math.round(cert.time_limit_seconds / 60);

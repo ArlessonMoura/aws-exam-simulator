@@ -64,42 +64,44 @@
     <main id="main-content" class="container py-4 app-main">
       <div id="app">
         <!-- Home Section -->
-        <section id="home-section" class="home-screen">
-          <div class="home-hero">
-            <div class="hero-copy">
-              <p class="hero-kicker"><span class="status-pulse"></span> AWS CERTIFICATION LAB</p>
-              <h1>Aprenda. <span>Pratique.</span><br>Conquiste a nuvem.</h1>
-              <p class="hero-description">Transforme sua preparação em confiança. Escolha um caminho, encare questões de estudo e acompanhe sua evolução.</p>
-              <div class="hero-signals" aria-label="Recursos da plataforma">
-                <span><i class="bi bi-lightning-charge-fill"></i> Treino ativo</span>
-                <span><i class="bi bi-stopwatch-fill"></i> Simulados cronometrados</span>
-                <span><i class="bi bi-bar-chart-fill"></i> Progresso claro</span>
+        <section id="home-section" class="home-screen py-4 py-md-5">
+          <div class="home-hero p-4 p-md-5">
+            <div class="row align-items-center g-0">
+              <div class="hero-copy col-12 col-md-7">
+                <p class="hero-kicker"><span class="status-pulse"></span> AWS CERTIFICATION LAB</p>
+                <h1>Aprenda. <span>Pratique.</span><br>Conquiste a nuvem.</h1>
+                <p class="hero-description">Transforme sua preparação em confiança. Escolha um caminho, encare questões de estudo e acompanhe sua evolução.</p>
+                <div class="hero-signals d-flex flex-wrap gap-2" aria-label="Recursos da plataforma">
+                  <span><i class="bi bi-lightning-charge-fill"></i> Treino ativo</span>
+                  <span><i class="bi bi-stopwatch-fill"></i> Simulados cronometrados</span>
+                  <span><i class="bi bi-bar-chart-fill"></i> Progresso claro</span>
+                </div>
               </div>
-            </div>
-            <div class="hero-visual" aria-hidden="true">
-              <div class="hero-orbit hero-orbit-outer"></div>
-              <div class="hero-orbit hero-orbit-inner"></div>
-              <div class="hero-core">
-                <i class="bi bi-cloud-lightning-rain-fill"></i>
-                <span>SKILL<br>UP</span>
+              <div class="hero-visual col-12 col-md-5" aria-hidden="true">
+                <div class="hero-orbit hero-orbit-outer mw-100"></div>
+                <div class="hero-orbit hero-orbit-inner mw-100"></div>
+                <div class="hero-core">
+                  <i class="bi bi-cloud-lightning-rain-fill"></i>
+                  <span>SKILL<br>UP</span>
+                </div>
+                <div class="orbit-chip orbit-chip-top"><i class="bi bi-code-slash"></i> BUILD</div>
+                <div class="orbit-chip orbit-chip-right"><i class="bi bi-shield-lock-fill"></i> SECURE</div>
+                <div class="orbit-chip orbit-chip-bottom"><i class="bi bi-rocket-takeoff-fill"></i> DEPLOY</div>
+                <div class="hero-spark hero-spark-one"></div>
+                <div class="hero-spark hero-spark-two"></div>
               </div>
-              <div class="orbit-chip orbit-chip-top"><i class="bi bi-code-slash"></i> BUILD</div>
-              <div class="orbit-chip orbit-chip-right"><i class="bi bi-shield-lock-fill"></i> SECURE</div>
-              <div class="orbit-chip orbit-chip-bottom"><i class="bi bi-rocket-takeoff-fill"></i> DEPLOY</div>
-              <div class="hero-spark hero-spark-one"></div>
-              <div class="hero-spark hero-spark-two"></div>
             </div>
           </div>
 
-          <div class="home-actions-heading">
+          <div class="home-actions-heading d-flex flex-column flex-sm-row align-items-start align-items-sm-end justify-content-between">
             <div>
               <p class="section-eyebrow mb-1">ESCOLHA SEU PRÓXIMO PASSO</p>
               <h2 class="h4 mb-0">Como quer estudar hoje?</h2>
             </div>
             <span class="home-shortcut"><i class="bi bi-arrow-down-right"></i> 2 formas de começar</span>
           </div>
-          <div class="home-actions">
-            <article class="home-action-card home-action-upload">
+          <div class="home-actions row g-3">
+            <article class="home-action-card home-action-upload col-12 col-md-6">
               <div class="action-icon"><i class="bi bi-file-earmark-code-fill"></i></div>
               <div class="action-copy">
                 <span class="action-label">SEU MATERIAL</span>
@@ -110,7 +112,7 @@
                 Carregar questões <i class="bi bi-arrow-up-right"></i>
               </button>
             </article>
-            <article class="home-action-card home-action-bank">
+            <article class="home-action-card home-action-bank col-12 col-md-6">
               <div class="action-icon"><i class="bi bi-database-fill-check"></i></div>
               <div class="action-copy">
                 <span class="action-label">BANCO AWS</span>
@@ -187,7 +189,7 @@
 
         <!-- Supabase Question Bank -->
         <section id="supabase-section" class="study-section d-none">
-          <div class="study-heading">
+          <div class="study-heading d-flex flex-column flex-md-row align-items-start align-items-md-center">
             <button class="btn btn-quiet" id="btn-back-home-supabase">
               <i class="bi bi-arrow-left me-2"></i>Início
             </button>
@@ -195,7 +197,7 @@
               <p class="section-eyebrow mb-1">QUESTION BANK / AWS</p>
               <h2>Monte sua sessão</h2>
             </div>
-            <div class="study-progress" aria-label="Etapa do fluxo">
+            <div class="study-progress ms-md-auto" aria-label="Etapa do fluxo">
               <span class="step-dot step-dot-active"></span><span class="step-line"></span><span class="step-dot"></span>
               <span class="step-caption">ESCOLHA <i class="bi bi-chevron-right"></i> CONFIGURE</span>
             </div>
@@ -211,7 +213,7 @@
           </div>
 
           <div id="supabase-configure-step" class="setup-step d-none">
-            <div class="configure-heading">
+            <div class="configure-heading d-flex flex-column flex-lg-row align-items-start gap-3">
               <button class="btn btn-quiet" id="btn-back-to-certifications" type="button">
                 <i class="bi bi-arrow-left me-2"></i>Trocar certificação
               </button>
@@ -225,27 +227,29 @@
               </div>
             </div>
             <div class="configure-panel">
-              <div id="supabase-domain-panel" class="domain-panel d-none">
-                <div class="configure-section-heading">
-                  <div><span class="section-eyebrow">PERSONALIZE</span><h4>Domínios</h4></div>
-                  <span class="optional-label">OPCIONAL</span>
+              <div class="row g-3 align-items-start">
+                <div id="supabase-domain-panel" class="domain-panel col-12 col-lg-8 d-none">
+                  <div class="configure-section-heading">
+                    <div><span class="section-eyebrow">PERSONALIZE</span><h4>Domínios</h4></div>
+                    <span class="optional-label">OPCIONAL</span>
+                  </div>
+                  <p class="configure-hint">Sem seleção, usamos todos os domínios.</p>
+                  <div id="supabase-domains"></div>
                 </div>
-                <p class="configure-hint">Sem seleção, usamos todos os domínios.</p>
-                <div id="supabase-domains"></div>
-              </div>
-              <div class="question-count-panel">
-                <div class="configure-section-heading">
-                  <div><span class="section-eyebrow">TAMANHO DA SESSÃO</span><h4>Questões</h4></div>
-                  <label class="sr-only" for="supabase-question-count">Quantidade de questões no treino</label>
-                  <input id="supabase-question-count" class="form-control question-count-input" type="number" min="1" value="10" disabled>
+                <div class="question-count-panel col-12 col-lg-4">
+                  <div class="configure-section-heading">
+                    <div><span class="section-eyebrow">TAMANHO DA SESSÃO</span><h4>Questões</h4></div>
+                    <label class="sr-only" for="supabase-question-count">Quantidade de questões no treino</label>
+                    <input id="supabase-question-count" class="form-control question-count-input" type="number" min="1" value="10" disabled>
+                  </div>
+                  <div id="supabase-question-hint" class="configure-hint">Selecione uma certificação para continuar.</div>
                 </div>
-                <div id="supabase-question-hint" class="configure-hint">Selecione uma certificação para continuar.</div>
-              </div>
-              <div class="configure-footer">
-                <button id="btn-start-supabase-quiz" class="btn btn-neon btn-lg" type="button" disabled>
-                  <i class="bi bi-lightning-charge-fill me-2"></i>Gerar meu quiz <i class="bi bi-arrow-right ms-2"></i>
-                </button>
-                <p class="small text-secondary mb-0">Entre com Google para guardar resultados de simulados no seu histórico.</p>
+                <div class="configure-footer col-12 d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-between gap-3">
+                  <button id="btn-start-supabase-quiz" class="btn btn-neon btn-lg" type="button" disabled>
+                    <i class="bi bi-lightning-charge-fill me-2"></i>Gerar meu quiz <i class="bi bi-arrow-right ms-2"></i>
+                  </button>
+                  <p class="small text-secondary mb-0">Entre com Google para guardar resultados de simulados no seu histórico.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -254,11 +258,11 @@
         <!-- Quiz Section (Hidden by default) -->
         <section id="quiz-section" class="quiz-section d-none">
           <div class="quiz-layout">
-            <header class="quiz-toolbar">
+            <header class="quiz-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2">
               <button class="btn btn-quiet" id="btn-quit-quiz">
                 <i class="bi bi-x-lg me-2"></i>Sair
               </button>
-              <div class="quiz-session-meta">
+              <div class="quiz-session-meta d-flex flex-wrap align-items-center">
                 <span class="badge" id="quiz-mode-badge">MODO</span>
                 <span class="quiz-progress" id="quiz-progress-badge">1/10</span>
                 <div id="quiz-timer" class="quiz-timer d-none" role="timer" aria-label="Tempo restante">
@@ -276,7 +280,7 @@
             </details>
 
             <div class="card question-card">
-              <div class="card-body">
+              <div class="card-body p-3 p-md-4">
                 <div class="question-overline">
                   <span class="question-spark"><i class="bi bi-stars"></i></span>
                   <span>QUESTÃO <span id="question-index-label">01</span></span>
@@ -286,20 +290,20 @@
                 <div id="alternatives-container" class="alternatives-list">
                   <!-- Alternatives will be rendered here -->
                 </div>
-                <div class="quiz-actions">
-                  <button class="btn btn-quiet" id="btn-previous-question">
+                <div class="quiz-actions row g-2 justify-content-center">
+                  <button class="btn btn-quiet col-6 col-sm-4 col-md" id="btn-previous-question">
                     <i class="bi bi-arrow-left me-2"></i>Anterior
                   </button>
-                  <button class="btn btn-primary" id="btn-confirm-answer" disabled>
+                  <button class="btn btn-primary col-6 col-sm-4 col-md" id="btn-confirm-answer" disabled>
                     <i class="bi bi-check-lg me-2"></i>Confirmar
                   </button>
-                  <button class="btn btn-quiet" id="btn-mark-review">
+                  <button class="btn btn-quiet col-6 col-sm-4 col-md" id="btn-mark-review">
                     <i class="bi bi-flag me-2"></i>Revisão
                   </button>
-                  <button class="btn btn-neon d-none" id="btn-submit-exam">
+                  <button class="btn btn-neon col-6 col-sm-4 col-md d-none" id="btn-submit-exam">
                     <i class="bi bi-send me-2"></i>Entregar
                   </button>
-                  <button class="btn btn-quiet" id="btn-next-question" disabled>
+                  <button class="btn btn-quiet col-6 col-sm-4 col-md" id="btn-next-question" disabled>
                     Próxima<i class="bi bi-arrow-right ms-2"></i>
                   </button>
                 </div>
@@ -382,7 +386,7 @@
 
         <!-- Master Admin Section -->
         <section id="admin-users-section" class="admin-users-section d-none">
-          <div class="admin-users-heading">
+          <div class="admin-users-heading d-flex flex-column flex-md-row align-items-md-center">
             <button class="btn btn-quiet" id="btn-back-home-admin">
               <i class="bi bi-arrow-left me-2"></i>Início
             </button>
@@ -396,10 +400,10 @@
             </button>
           </div>
           <div id="admin-users-status" class="alert d-none" role="status" aria-live="polite"></div>
-          <div id="admin-users-summary" class="admin-metrics-grid"></div>
+          <div id="admin-users-summary" class="admin-metrics-grid row g-3"></div>
           <div class="admin-users-table-panel">
             <div id="admin-users-table"></div>
-            <div class="admin-users-pagination">
+            <div class="admin-users-pagination d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
               <button class="btn btn-quiet btn-sm" id="admin-users-previous" disabled>
                 <i class="bi bi-arrow-left me-1"></i>Anterior
               </button>

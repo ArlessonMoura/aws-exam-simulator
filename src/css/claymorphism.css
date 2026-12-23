@@ -319,20 +319,6 @@
   }
 }
 
-/* Responsive Clay */
-@media (max-width: 768px) {
-  .clay-card-lg {
-    border-radius: var(--clay-radius);
-    box-shadow: 
-      8px 8px 16px var(--clay-shadow-dark),
-      -8px -8px 16px var(--clay-shadow-light);
-  }
-
-  .clay-certification-card {
-    border-radius: var(--clay-radius);
-  }
-}
-
 /* Performance: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .clay-card,

@@ -216,12 +216,9 @@ O projeto utiliza uma identidade visual moderna com:
 
 ## Responsividade
 
-A aplicação é totalmente responsiva e segue o princípio mobile-first:
+A aplicação usa o sistema de grid, breakpoints e utilitários responsivos do Bootstrap 5 (mobile-first) como base. É permitido personalizar um breakpoint com `@media` quando necessário para refinar o layout em telas pequenas, especialmente no viewport do iPhone SE de primeira geração; mantenha essa exceção pontual e não substitua o grid responsivo do Bootstrap.
 
-- Mobile: ≤ 575px
-- Tablet: ≥ 768px
-- Desktop: ≥ 992px
-- Large Desktop: ≥ 1200px
+Validar as telas e os fluxos principais também no viewport de 320 × 568 CSS px, correspondente ao iPhone SE de primeira geração. Conteúdo e controles devem permanecer acessíveis sem corte horizontal nem rolagem horizontal da página.
 
 ## Acessibilidade
 
